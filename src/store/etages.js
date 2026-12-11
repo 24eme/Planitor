@@ -1,5 +1,5 @@
 import { reactive } from 'vue'
-import { datasRef, ecrirePlan } from './postes.js'
+import { datasRef, ecrirePlan, getCurrentPassageId } from './postes.js'
 import { putPlanImage } from './db.js'
 
 export const etagesConfig = reactive([])
@@ -21,12 +21,17 @@ export async function ajouterEtage(label, blob, bounds) {
   let plan = datasRef.value.plan;
 
   if (!plan) {
-      const passageIdParts = datasRef.value.passageId.split('-');
+      const passageId = getCurrentPassageId();
+      if (!passageId) {
+        console.error("Aucun passage courant");
+        return null;
+      }
+      const parts = passageId.split('-');
       plan = {
-        id: 'PLAN-' + passageIdParts[1] + '-' + passageIdParts[2],
+        id: 'PLAN-' + parts[1] + '-' + parts[2],
         dateCreation: null,
-        etablissement: 'ETABLISSEMENT-' + passageIdParts[1],
-        identifiant: passageIdParts[1] + '-' + passageIdParts[2],
+        etablissement: 'ETABLISSEMENT-' + parts[1],
+        identifiant: parts[1] + '-' + parts[2],
         etages: {},
       };
     }
@@ -48,11 +53,11 @@ export async function ajouterEtage(label, blob, bounds) {
 }
 
 export function importEtagesDepuisStorage() {
-  const etages = datasRef.value.plan?.etages ?? {}
+  const etages = datasRef.value.plan?.etages ?? {};
   const config = Object.entries(etages).map(([index, e]) => ({
     id: index,
     label: e.label,
     bounds: e.bounds,
   }))
-  etagesConfig.splice(0, etagesConfig.length, ...config)
+  etagesConfig.splice(0, etagesConfig.length, ...config);
 }
