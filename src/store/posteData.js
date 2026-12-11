@@ -92,17 +92,17 @@ const HistoryItem = Object.freeze({
   timestamp: null,
   statut: null,
   comment: "",
-  data: "",
+  data: {},
 });
 
-export function newHistoryEntry(posteData, comment = "") {
-  const { id, creeLe, history, statut, ...usefulData } = posteData;
+export function newHistoryEntry(poste, comment = "") {
+  const { id, creeLe, history, statut, ...usefulData } = poste;
   const newEntry = Object.seal(Object.assign({}, HistoryItem));
 
   newEntry.timestamp = new Date();
   newEntry.order = posteData.history.length + 1;
   newEntry.comment = comment;
-  newEntry.statut = posteData.statut;
+  newEntry.statut = poste.statut;
   newEntry.data = { ...usefulData };
 
   return Object.freeze(newEntry);

@@ -23,7 +23,7 @@ function valider() {
         posteData.statut = PosteStatuts.CREE;
         posteData.history.push(newHistoryEntry(posteData))
         posteData.statut = PosteStatuts.FAIT;
-        posteData.history.push(newHistoryEntry(posteData))
+        posteData.history.push(newHistoryEntry(posteData, posteData.commentaire_suivi_conso))
         const newPoste = createPoste({ ...posteData });
         reinitialiserPosteData();
         router.push({ name: "posteInfos", params: { poste: newPoste.id } });

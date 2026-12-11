@@ -20,6 +20,9 @@ const timeOptions = {
 };
 const poste = props.poste || inject("selectedPoste");
 const history = poste.value.history;
+const diff = [];
+
+buildDiff();
 
 function formatDate(date) {
     const d = new Date(date);
@@ -35,31 +38,59 @@ function getStatutInfo(statut) {
     return PosteStatuts.getInfos(statut);
 }
 
+function hasBeenMoved(index) {
+  return diff[index].some((d) => String(d.type).startsWith('coordonnees'))
+}
+
+function hasConso(index) {
+  return diff[index].some((d) => d.type === "pourcentage_conso")
+}
+
+function diffGet(index, type) {
+  return diff[index].find((d) => d.type === type) ?? type
+}
+
+function buildDiff() {
+  history.forEach((_h, i) => {
+    diff[i] = getDiff(i)
+  })
+}
+
 function getDiff(index) {
-    const diff = calculateDiff(index);
-    const current = history[index].data;
+    if (index === 0) {
+        return []
+    }
+
+    const o1 = Object.fromEntries(_flatten(history[index].data));
+    const o2 = Object.fromEntries(_flatten(history[index - 1].data));
+
+    const diff = calculateDiff(o1, o2);
+    const current = o1;
     let build = [];
 
-    Object.keys(diff).forEach((k) => {
-        build.push({ type: k, old: diff[k], new: current[k] });
-    });
+    Object.keys(diff)
+      .filter((k) =>
+          ["pourcentage_conso", "coordonnees.lat", "coordonnees.lng"].includes(k)
+      )
+      .forEach((k) => {
+          build.push({ type: k, old: diff[k], new: current[k] });
+      });
 
     return build;
 }
 
-function calculateDiff(index) {
-    if (index === 0) {
-        return {};
-    }
-
-    const o1 = history[index].data;
-    const o2 = history[index - 1].data;
-
+function calculateDiff(o1, o2) {
     return Object.fromEntries(
         Object.entries(o2).filter(([k, v]) => {
             return o1[k] !== v;
         }),
     );
+}
+
+function _flatten(o, prefix = '') {
+  return Object.entries(o).flatMap(([k, v]) =>
+    Object(v) === v  ? _flatten(v, `${prefix}${k}.`) : [ [`${prefix}${k}`, v] ]
+  )
 }
 </script>
 
@@ -95,31 +126,24 @@ function calculateDiff(index) {
                         <p v-if="item.comment" class="m-0 text-secondary">
                             {{ item.comment }}
                         </p>
+                        <p v-if="diff[index].length && hasBeenMoved(index)" class="m-0 text-secondary">
+                            Déplacé
+                        </p>
                     </div>
-                    <details v-if="getDiff(index).length" class="ms-auto">
-                        <summary>Changements</summary>
-                        <div
-                            class="overflow-hidden"
-                            v-for="(diff, type) in getDiff(index)"
+                    <div v-if="diff[index].length && hasConso(index)">
+                        <p class="m-0 fw-bold text-center">Conso.</p>
+                        <span
+                            class="fs-6 badge text-decoration-line-through bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis"
                         >
-                            <p class="fw-bold text-capitalize">
-                                {{ diff.type }}
-                            </p>
-                            <p>
-                                <span
-                                    class="badge text-decoration-line-through bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis"
-                                >
-                                    {{ diff.old || "null" }}
-                                </span>
-                                <span class="mx-2">→</span>
-                                <span
-                                    class="badge bg-success-subtle border border-success-subtle text-success-emphasis"
-                                >
-                                    {{ diff.new }}
-                                </span>
-                            </p>
-                        </div>
-                    </details>
+                            {{ diffGet(index, 'pourcentage_conso').old || "null" }}
+                        </span>
+                        <span class="mx-2 bi bi-arrow-right"></span>
+                        <span
+                            class="fs-6 badge bg-success-subtle border border-success-subtle text-success-emphasis"
+                        >
+                            {{ diffGet(index, 'pourcentage_conso').new || "null" }}
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
