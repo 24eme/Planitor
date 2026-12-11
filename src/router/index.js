@@ -1,60 +1,32 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from "@/views/HomeView.vue";
-import EtageView from "@/views/EtageView.vue";
-import AddInfoPosteView from "@/views/AddInfoPosteView.vue";
-import PrisePhotoView from "@/views/PrisePhotoView.vue";
-import AddCoordonneesPoste from "@/views/AddCoordonneesPosteView.vue";
-import TableInfoPoste from "@/components/TableInfoPoste.vue";
-import TableHistoryPoste from "@/components/TableHistoryPoste.vue";
+import { setCurrentPassage, getCurrentPassageId, importFromServer } from '@/store/postes.js'
+import { importEtagesDepuisStorage } from '@/store/etages.js'
+
+const routes = [
+  { path: '/:passageId/home', name: 'home', component: () => import('@/views/HomeView.vue') },
+  { path: '/:passageId/etage/:etage', name: 'etage', component: () => import('@/views/EtageView.vue') },
+  { path: '/:passageId/etage/:etage/p/:poste', name: 'posteInfos', component: () => import('@/components/TableInfoPoste.vue') },
+  { path: '/:passageId/addInfoPoste', name: 'addInfoPoste', component: () => import('@/views/AddInfoPoste.vue') },
+]
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [
-    {
-      path: "/",
-      name: "home",
-      component: HomeView,
-    },
-    {
-      path: "/:etage",
-      name: "etage",
-      component: EtageView,
-      children: [
-        {
-          path: "p/:poste",
-          name: "posteInfos",
-          component: TableInfoPoste,
-        },
-        {
-          path: "p/:poste/history",
-          name: "posteHistory",
-          component: TableHistoryPoste,
-        },
-      ]
-    },
-    {
-      path: "/:etage/poste/add",
-      name: "addInfoPoste",
-      component: AddInfoPosteView,
-      props: { isExistingPoste: false },
-    },
-    {
-      path: "/:etage/poste/prisePhoto",
-      name: 'prisePhoto',
-      component: PrisePhotoView,
-    },
-    {
-      path: "/:etage/poste/addCoordonneesPoste",
-      name: "addCoordonneesPoste",
-      component: AddCoordonneesPoste,
-    },
-    {
-      path: "/:etage/:poste/edit",
-      name: "editInfoPoste",
-      component: AddInfoPosteView,
-      props: { isExistingPoste: true },
-    },
-  ],
+  history: createWebHistory(),
+  routes,
+})
+
+router.beforeEach(async (to) => {
+  const passageId = to.params.passageId;
+  if (!passageId) {
+    return true;
+  }
+
+  const isNewPassage = passageId !== getCurrentPassageId();
+  if (isNewPassage) {
+    setCurrentPassage(passageId);
+    await importFromServer();
+    importEtagesDepuisStorage();
+  }
+  return true;
 })
 
 export default router
