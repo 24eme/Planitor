@@ -54,6 +54,12 @@ const router = createRouter({
       component: AddInfoPosteView,
       props: { isExistingPoste: true },
     },
+    {
+      path: "/:etage/:poste/move",
+      name: "updateCoordonneesPoste",
+      component: AddCoordonneesPoste,
+      props: { isExistingPoste: true },
+    }
   ],
 })
 

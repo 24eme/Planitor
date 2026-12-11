@@ -1,30 +1,54 @@
 <script setup>
-import { onMounted, useTemplateRef, ref } from "vue";
-import { useRouter } from "vue-router";
+import { ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import {
     posteData,
     PosteStatuts,
     reinitialiserPosteData,
     newHistoryEntry,
 } from "@/store/posteData.js";
-import { createPoste } from "@/store/postes.js";
+import { createPoste, fetchPostes } from "@/store/postes.js";
 import Carte from "../components/carte.vue";
 import Notification from "@/components/Notification.vue";
 import FAB from "@/components/FAB.vue";
 
+const props = defineProps({
+    isExistingPoste: Boolean,
+});
+
 const router = useRouter();
+const route = useRoute();
 const enregistrement = ref(false);
 const erreur = ref(null);
+const allPostes = ref(fetchPostes())
+
+const posteToPin = (props.isExistingPoste)
+  ? allPostes.value.find((p) => p.id === route.params.poste)
+  : posteData
+;
+
+const backLink = (props.isExistingPoste)
+  ? { name: 'etage' }
+  : { name: 'addInfoPoste' }
+  ;
 
 function valider() {
+  if (props.isExistingPoste === false) {
+      create()
+  } else {
+      update()
+  }
+}
+
+function create() {
     enregistrement.value = true;
     erreur.value = null;
     try {
-        posteData.statut = PosteStatuts.CREE;
-        posteData.history.push(newHistoryEntry(posteData))
-        posteData.statut = PosteStatuts.FAIT;
-        posteData.history.push(newHistoryEntry(posteData, posteData.commentaire_suivi_conso))
-        const newPoste = createPoste({ ...posteData });
+        posteToPin.statut = PosteStatuts.CREE;
+        posteToPin.history.push(newHistoryEntry(posteToPin))
+        posteToPin.statut = PosteStatuts.FAIT;
+        posteToPin.history.push(newHistoryEntry(posteToPin, posteToPin.commentaire_suivi_conso))
+        const newPoste = createPoste({ ...posteToPin });
         reinitialiserPosteData();
         router.push({ name: "posteInfos", params: { poste: newPoste.id } });
     } catch (e) {
@@ -34,8 +58,27 @@ function valider() {
     }
 }
 
+function update() {
+    enregistrement.value = true;
+    erreur.value = null;
+
+    try {
+        posteToPin.statut = PosteStatuts.MODIFICATION;
+        posteToPin.history.push(newHistoryEntry(posteToPin))
+        posteToPin.statut = PosteStatuts.FAIT;
+        posteToPin.history.push(newHistoryEntry(posteToPin))
+        router.push({ name: "posteInfos", params: { poste: posteToPin.id } });
+    } catch (e) {
+        erreur.value = "Impossible d'enregistrer le poste. Réessaie.";
+    } finally {
+        enregistrement.value = false;
+    }
+}
+
 function updatePosteCoordinate(coordinates) {
-    posteData.coordonnees = coordinates;
+  if (carteBougee.value) {
+    posteToPin.coordonnees = coordinates;
+  }
 }
 
 const carteBougee = ref(false);
@@ -50,7 +93,7 @@ function onUserMoved() {
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start flex-nowrap margin-container">
                 <div class="col-auto d-flex me-3">
-                    <RouterLink :to="{ name: 'addInfoPoste' }">
+                    <RouterLink :to="backLink">
                         <i
                             class="bi bi-arrow-left-square fs-1 align-self-center"
                         ></i
@@ -72,8 +115,8 @@ function onUserMoved() {
                     carteId="carte"
                     carteHeight="100%"
                     carteWidth="100%"
-                    hasCoordinatesSelector
-                    :layer="posteData.etage"
+                    :hasCoordinatesSelector="!props.isExistingPoste"
+                    :layer="posteToPin.etage"
                     @move="updatePosteCoordinate"
                     @userMoved="onUserMoved"
                 ></Carte>

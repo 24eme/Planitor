@@ -276,7 +276,14 @@ function formatDate(datestring) {
             class="vstack btn btn-container"
         >
             <span class="bi bi-layer-backward"></span>
-            Voir l'historique
+            Historique
+        </RouterLink>
+        <RouterLink
+            :to="{ name: 'updateCoordonneesPoste' }"
+            class="vstack btn btn-container"
+        >
+            <span class="bi bi-arrows-move"></span>
+            Déplacer
         </RouterLink>
         <button class="vstack btn btn-container" @click="$emit('next')">
             <span class="bi bi-chevron-double-right"></span>
