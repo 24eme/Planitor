@@ -133,15 +133,15 @@ function _flatten(o, prefix = '') {
                     <div v-if="diff[index].length && hasConso(index)">
                         <p class="m-0 fw-bold text-center">Conso.</p>
                         <span
-                            class="fs-6 badge text-decoration-line-through bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis"
+                            class="badge text-decoration-line-through bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis"
                         >
-                            {{ diffGet(index, 'pourcentage_conso').old || "null" }}
+                            {{ diffGet(index, 'pourcentage_conso').old || "null" }}%
                         </span>
                         <span class="mx-2 bi bi-arrow-right"></span>
                         <span
-                            class="fs-6 badge bg-success-subtle border border-success-subtle text-success-emphasis"
+                            class="badge bg-success-subtle border border-success-subtle text-success-emphasis"
                         >
-                            {{ diffGet(index, 'pourcentage_conso').new || "null" }}
+                            {{ diffGet(index, 'pourcentage_conso').new || "null" }}%
                         </span>
                     </div>
                 </div>
