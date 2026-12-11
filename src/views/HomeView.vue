@@ -6,8 +6,9 @@ import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
+import { APIConfig } from "@/store/APIConfig";
 
-let urlSendToApi = "";
+const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
 const clientName = ref(fetchDatas()).value.etablissementRS;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);

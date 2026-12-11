@@ -1,9 +1,10 @@
 import { ref } from 'vue'
 import { normalizeLabel } from './etages.js'
 import { getPlanImage } from './db.js'
+import { APIConfig } from "./APIConfig.js";
 
 const STORAGE_KEY = "datas";
-const urlGetApi = "";
+const urlGetApi = APIConfig.baseURL + APIConfig.urlGet;
 
 let enModif = false;
 
