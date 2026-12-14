@@ -5,11 +5,9 @@ import App from './App.vue'
 import router from './router'
 
 async function begin() {
-  await importFromServer();
-  importEtagesDepuisStorage();
-
   const app = createApp(App);
   app.use(router);
+  await router.isReady();
   app.mount('#app');
 }
 
