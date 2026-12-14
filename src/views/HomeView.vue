@@ -100,15 +100,9 @@ async function save() {
     <main class="container-fluid g-0 vstack fullscreen">
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
-                <div class="col-auto d-flex me-3">
-                    <i onclick="document.location.href = localStorage.getItem('url')"
-                        class="bi bi-arrow-left-square fs-1 align-self-center"
-                    ></i>
-                </div>
-                <div class="col-auto">
-                    <h1 class="m-0">{{ clientName }}</h1>
-                    <h4 class="m-0">{{ clientAdresse }}</h4>
-                </div>
+                <button class="btn" onclick="document.location.href = localStorage.getItem('url');" ><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></button>
+                <h1 class="m-0">{{ clientName }}</h1>
+                <h4 class="m-0">{{ clientAdresse }}</h4>
             </div>
         </nav>
 
