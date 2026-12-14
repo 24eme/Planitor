@@ -2,63 +2,67 @@
 import { posteData, PosteStatuts, getPrefixPoste, NomPoste, getNomPoste } from "@/store/posteData.js";
 import { etagesConfig, etageid2label } from "@/store/etages.js";
 import { useRoute } from "vue-router";
-import { ref, computed, watch, onMounted} from "vue";
+import { ref, computed, watch, onMounted } from "vue";
 import Autocomplete from "@/components/Autocomplete.vue";
 import { fetchPostes, range } from "@/store/postes";
+
+const route = useRoute();
+
+const etage = etagesConfig.find(
+  (e) => String(e.id) === String(route.params.etage)
+);
+posteData.etage = etage?.label ?? null;
 
 const props = defineProps({
   isExistingPoste: Boolean,
 });
 
-const route = useRoute();
-const allPostes = ref(fetchPostes())
+const allPostes = ref(fetchPostes());
 const existingZones = ref([]);
 
 if (props.isExistingPoste) {
-  posteData.value = allPostes.value.find((p) => p.id === route.params.poste);
+  const existing = allPostes.value.find((p) => p.id === route.params.poste);
+  if (existing) {
+    Object.assign(posteData, existing);
+  }
+}
+
+if (!posteData.etage) {
+  posteData.etage = etage?.label ?? null;
+}
+
+existingZones.value = [...new Set(allPostes.value.map((p) => p.zone))].sort();
+if (existingZones.value.length < 1) {
+  existingZones.value = ["Cuisine", "Halle d'entrée", "Couloir"];
 }
 
 const lastZone = computed(() => {
-    if (posteData.zone) {
-        return posteData.zone;
-    }
-
-    const filtered = allPostes.value.filter((p) => p.etage === posteData.etage);
-
-    if (filtered.length) {
-        return filtered.at(-1).zone;
-    }
-
-    return "";
+  if (posteData.zone) {
+    return posteData.zone;
+  }
+  const filtered = allPostes.value.filter((p) => p.etage === posteData.etage);
+  return filtered.length ? filtered.at(-1).zone : "";
 });
+
 const lastType = computed(() => {
-    if (posteData.typePoste) {
-        return posteData.typePoste;
-    }
-
-    const filtered = allPostes.value.filter((p) => p.etage === posteData.etage);
-
-    if (filtered.length) {
-        return filtered.at(-1).typePoste;
-    }
-
-    return null;
+  if (posteData.typePoste) {
+    return posteData.typePoste;
+  }
+  const filtered = allPostes.value.filter((p) => p.etage === posteData.etage);
+  return filtered.length ? filtered.at(-1).typePoste : null;
 });
 
-existingZones.value = [...new Set(allPostes.value.map((p) => p.zone))].sort()
-
-if (existingZones.value.length < 1) {
-    existingZones.value = ["Cuisine", "Halle d'entrée", "Couloir"];
+if (!posteData.typePoste) {
+  posteData.typePoste = lastType.value;
+}
+if (!posteData.zone) {
+  posteData.zone = lastZone.value;
 }
 
-posteData.etage = route.params.etage;
-posteData.typePoste = lastType.value;
-posteData.zone = lastZone.value;
-
 const etageLabel = computed(() => {
-    const label = etageid2label(posteData.etage);
-    return label.match(/^[aeéiouh]/i) ? "à l'" + label : "au " + label;
-})
+  const label = etageid2label(route.params.etage);
+  return label.match(/^[aeéiouh]/i) ? "à l'" + label : "au " + label;
+});
 
 const availablePosteNumbers = computed(() => {
     const prefix = getPrefixPoste(posteData.typePoste);
@@ -66,20 +70,24 @@ const availablePosteNumbers = computed(() => {
       return [];
     }
 
+    const currentId = props.isExistingPoste ? route.params.poste : null;
+
     const etagePostes = allPostes.value.filter(
         (p) => p.etage === posteData.etage
                && getPrefixPoste(p.typePoste) === prefix,
     );
 
     const used = etagePostes
+        .filter((p) => p.id !== currentId)
         .map((p) => parseInt(p.idPoste))
         .filter(Number.isInteger);
 
-    if (used.length === 0) {
-      return [1];
-    }
+    const allNums = etagePostes
+        .map((p) => parseInt(p.idPoste))
+        .filter(Number.isInteger);
+    const max = allNums.length > 0 ? Math.max(...allNums) : 0;
 
-    return range(1, Math.max(...used) + 1).filter((i) => !used.includes(i));
+    return range(1, max + 1).filter((i) => !used.includes(i));
 });
 
 watch(
@@ -89,7 +97,9 @@ watch(
     },
 );
 
-if (!posteData.idPoste || posteData.idPoste === "0") {
+if (!props.isExistingPoste) {
+    posteData.idPoste = availablePosteNumbers.value.at(0) ?? null;
+} else if (!posteData.idPoste || posteData.idPoste === "0") {
     posteData.idPoste = availablePosteNumbers.value.at(0);
 }
 
@@ -132,12 +142,10 @@ onMounted(() => {
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
                 <div class="col-auto d-flex me-3">
-                    <RouterLink
-                        :to="{
-                            name: 'etage',
-                            params: { etage: posteData.etage },
-                        }"
-                    >
+                  <RouterLink :to="{
+                      name: 'etage',
+                      params: { passageId: route.params.passageId, etage: route.params.etage }
+                  }">
                         <i class="bi bi-arrow-left-square fs-1 align-self-center" style="color: black;"></i></RouterLink>
                 </div>
                 <div class="col-auto flex-grow-1">
@@ -225,7 +233,7 @@ onMounted(() => {
         <div class="m-2 row">
             <component
                 :is="isValidPosteId ? 'router-link' : 'span'"
-                :to="{ name: 'addCoordonneesPoste' }"
+                :to="{ name: 'addCoordonneesPoste', params: { passageId: route.params.passageId } }"
                 class="btn btn-primary custom-btn-primary"
                 :class="isValidPosteId ? '' : 'disabled'"
             >

@@ -1,71 +1,140 @@
-import { ref } from 'vue'
-import { normalizeLabel } from './etages.js'
-import { getPlanImage } from './db.js'
+import { ref, computed, watch } from "vue";
+import { normalizeLabel } from "./etages.js";
+import {
+  getPlanImage,
+  putPlanImage,
+  dataURLtoBlob,
+  deletePlanImages,
+} from "./db.js";
 import { APIConfig } from "./APIConfig.js";
 
 const STORAGE_KEY = "datas";
 const urlGetApi = APIConfig.baseURL + APIConfig.urlGet;
 
-let enModif = false;
-
-function marquerEnModif() {
-  enModif = true;
+function createEmptyPassage() {
+  return { plan: null, postes: [], brouillon: false, lastSyncedAt: null };
 }
 
 function lireStorage() {
   const brut = localStorage.getItem(STORAGE_KEY);
   if (!brut) {
-    return { plan: null, passageId: null, postes: [] };
+    return {};
   }
   try {
     const parsed = JSON.parse(brut);
 
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       console.error("Format de storage invalide, réinitialisation.");
-      return { plan: null, passageId: null, postes: [] };
+      return {};
     }
 
-    return {
-      plan: parsed.plan ?? null,
-      passageId: parsed.passageId ?? null,
-      postes: parsed.postes ?? [],
-    };
+    return parsed;
   } catch (e) {
     console.error("Données corrompues dans localStorage, réinitialisation.", e);
-    return { plan: null, passageId: null, postes: [] };
+    return {};
   }
 }
 
-const datasRef = ref(lireStorage());
-const postesRef = ref(datasRef.value.postes);
+const storageRef = ref(lireStorage());
+const currentPassageIdRef = ref(null);
 
-export { postesRef, datasRef }
+watch(
+  storageRef,
+  (v) => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(v));
+  },
+  { deep: true },
+);
 
-import { putPlanImage, dataURLtoBlob } from './db.js'
+export function setCurrentPassage(passageId) {
+  if (!passageId) {
+    currentPassageIdRef.value = null;
+    return;
+  }
+  if (!storageRef.value[passageId]) {
+    storageRef.value[passageId] = createEmptyPassage();
+  }
+  currentPassageIdRef.value = passageId;
+}
+
+export function getCurrentPassageId() {
+  return currentPassageIdRef.value;
+}
+
+const datasRef = computed(() => {
+  const id = currentPassageIdRef.value;
+  return (id && storageRef.value[id]) || createEmptyPassage();
+});
+
+const postesRef = computed({
+  get: () => datasRef.value.postes ?? [],
+  set: (value) => {
+    const id = currentPassageIdRef.value;
+    if (!id) {
+      return;
+    }
+    if (!storageRef.value[id]) {
+      storageRef.value[id] = createEmptyPassage();
+    }
+    storageRef.value[id].postes = value;
+  },
+});
+
+export { postesRef, datasRef, storageRef, currentPassageIdRef };
+
+function marquerEnModif() {
+  const id = currentPassageIdRef.value;
+  if (!id) {
+    return;
+  }
+  if (!storageRef.value[id]) {
+    storageRef.value[id] = createEmptyPassage();
+  }
+  storageRef.value[id].brouillon = true;
+}
+
+export function isCurrentPassageBrouillon() {
+  const id = currentPassageIdRef.value;
+  return Boolean(storageRef.value[id]?.brouillon);
+}
+
+export function passagesEnAttente() {
+  return Object.entries(storageRef.value)
+    .filter(([, p]) => p.brouillon)
+    .map(([id]) => id);
+}
 
 function toArray(value) {
   if (Array.isArray(value)) {
     return value;
   }
-
-  if (value && typeof value === 'object') {
+  if (value && typeof value === "object") {
     return Object.values(value);
   }
-
   return [];
 }
 
-export async function importFromServer() {
-  if (enModif) {
-    console.warn("importFromServer ignorée : modifications locales en cours");
+export async function importFromServer(options = {}) {
+  const force = options.force ?? false;
+
+  const passageId = currentPassageIdRef.value;
+  if (!passageId) {
+    console.error("importFromServer : aucun passage courant défini");
+    return;
+  }
+  if (storageRef.value[passageId]?.brouillon && !force) {
+    console.warn(
+      `importFromServer ignorée pour ${passageId} : modifications locales en cours`,
+    );
     return;
   }
 
   try {
-    const res = await fetch(urlGetApi + datasRef.value.passageId, { method: 'GET' });
+    const res = await fetch(urlGetApi + passageId, { method: "GET" });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status}`);
     }
+
     const datas = await res.json();
 
     const planFromServer = toArray(datas.plan)[0];
@@ -78,11 +147,8 @@ export async function importFromServer() {
       const planId = planFromServer.id;
       const etagesMeta = {};
 
-      (planFromServer.etages).forEach((etage, index) => {
-        etagesMeta[index] = {
-          label:  etage.label,
-          bounds: etage.bounds,
-        };
+      (planFromServer.etages ?? []).forEach((etage, index) => {
+        etagesMeta[index] = { label: etage.label, bounds: etage.bounds };
         if (etage.image) {
           try {
             imagesToStore.push({
@@ -96,58 +162,45 @@ export async function importFromServer() {
       });
 
       planMeta = {
-        id:           planId,
-        dateCreation:  planFromServer.dateCreation,
+        id: planId,
+        dateCreation: planFromServer.dateCreation,
         etablissement: planFromServer.etablissement,
-        identifiant:   planFromServer.identifiant,
-        etages:        etagesMeta,
+        identifiant: planFromServer.identifiant,
+        etages: etagesMeta,
       };
     }
 
     await Promise.all(
-      imagesToStore.map(({ id, blob }) => putPlanImage(id, blob))
+      imagesToStore.map(({ id, blob }) => putPlanImage(id, blob)),
     );
 
-    datasRef.value = {
-      plan: planMeta,
-      passageId: datas.passageId,
-      etablissementRS: datas.etablissementRS.replaceAll(" ", "\u00A0"),
-      postes: postesArray,
-    };
-    postesRef.value = postesArray;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(datasRef.value));
+    if (!storageRef.value[passageId]) {
+      storageRef.value[passageId] = createEmptyPassage();
+    }
+    storageRef.value[passageId].plan = planMeta;
+    storageRef.value[passageId].postes = postesArray;
+    storageRef.value[passageId].brouillon = false;
+    storageRef.value[passageId].lastSyncedAt = new Date().toISOString();
   } catch (e) {
-    console.error('mauvaise réception des données : ', e);
+    console.error("mauvaise réception des données : ", e);
   }
 }
 
-// les valeurs de start et end sont incluses
-export const range = (start, end, step = 1) => {
-  let output = [];
-
-  if (typeof end === "undefined") {
-    end = start;
-    start = 0;
-  }
-
-  for (let i = start; i <= end; i += step) {
-    output.push(i);
-  }
-
-  return output;
-};
-
 export function ecrirePostes(postes) {
   marquerEnModif();
-  datasRef.value.postes = postes;
   postesRef.value = postes;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(datasRef.value));
 }
 
 export function ecrirePlan(plan) {
   marquerEnModif();
-  datasRef.value.plan = plan;
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(datasRef.value));
+  const id = currentPassageIdRef.value;
+  if (!id) {
+    return;
+  }
+  if (!storageRef.value[id]) {
+    storageRef.value[id] = createEmptyPassage();
+  }
+  storageRef.value[id].plan = plan;
 }
 
 export function fetchPostes() {
@@ -163,7 +216,7 @@ export function createPoste(poste) {
     ...poste,
     id: Date.now().toString(36) + Math.random().toString(36).substring(2),
     creeLe: new Date().toISOString(),
-  }
+  };
   ecrirePostes([...postesRef.value, nouveauPoste]);
   return nouveauPoste;
 }
@@ -195,47 +248,104 @@ function blobToBase64(blob) {
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
     reader.readAsDataURL(blob);
-  })
+  });
 }
 
-export async function construirePayloadPourServeur() {
-  const datas = datasRef.value;
-  const plan = datas.plan;
+async function construirePayloadUnPassage(passageId, passage) {
+  const plan = passage.plan;
+  let planPayload = [];
 
-  if (!plan) {
-    return {
-      passageId: datas.passageId,
-      etablissementRS: datas.etablissementRS,
-      postes: datas.postes,
-      plan: [],
-    };
+  if (plan && plan.etages && Object.keys(plan.etages).length > 0) {
+    const planId = plan.id;
+    const etagesArray = await Promise.all(
+      Object.entries(plan.etages).map(async ([index, etage]) => {
+        const blob = await getPlanImage(
+          `${planId}::${normalizeLabel(etage.label)}::${index}`,
+        );
+        if (!blob) {
+          return { label: etage.label, bounds: etage.bounds };
+        }
+        return {
+          label: etage.label,
+          bounds: etage.bounds,
+          image: await blobToBase64(blob),
+        };
+      }),
+    );
+    planPayload = [
+      {
+        id: plan.id,
+        dateCreation: plan.dateCreation,
+        etablissement: plan.etablissement,
+        identifiant: plan.identifiant,
+        etages: etagesArray,
+      },
+    ];
   }
 
-  const planId = plan.id;
-  const etagesArray = await Promise.all(
-    Object.entries(plan.etages).map(async ([index, etage]) => {
-      const blob = await getPlanImage(`${planId}::${normalizeLabel(etage.label)}::${index}`);
-      if (!blob) {
-        return { label: etage.label, bounds: etage.bounds };
-      }
-      return {
-        label:  etage.label,
-        bounds: etage.bounds,
-        image:  await blobToBase64(blob),
-      };
-    })
-  );
-
-  return {
-    passageId: datas.passageId,
-    etablissementRS: datas.etablissementRS,
-    postes: datas.postes,
-    plan: {
-      id:            plan.id,
-      dateCreation:  plan.dateCreation,
-      etablissement: plan.etablissement,
-      identifiant:   plan.identifiant,
-      etages:        etagesArray,
-    },
-  };
+  return { passageId, postes: passage.postes, plan: planPayload };
 }
+
+export async function construirePayloadTousPassagesBrouillon() {
+  const entrees = Object.entries(storageRef.value).filter(
+    ([, p]) => p.brouillon,
+  );
+  return Promise.all(
+    entrees.map(([id, p]) => construirePayloadUnPassage(id, p)),
+  );
+}
+
+async function nettoyerPassagesSynchronises(passageIds) {
+  for (const id of passageIds) {
+    const passage = storageRef.value[id];
+    if (!passage) {
+      continue;
+    }
+    const planId = passage.plan?.id;
+    if (planId) {
+      try {
+        await deletePlanImages(planId);
+      } catch (e) {
+        console.error(`Erreur suppression images ${planId}`, e);
+      }
+    }
+    delete storageRef.value[id];
+  }
+}
+
+export async function envoyerTousPassagesBrouillon(urlEnvoi) {
+  const payloads = await construirePayloadTousPassagesBrouillon();
+  if (payloads.length === 0) {
+    return { envoyes: [] };
+  }
+
+  const res = await fetch(urlEnvoi, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ passages: payloads }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
+
+  const ids = payloads.map((p) => p.passageId);
+  await nettoyerPassagesSynchronises(ids);
+  return { envoyes: ids };
+}
+
+// les valeurs de start et end sont incluses
+export const range = (start, end, step = 1) => {
+  let output = [];
+
+  if (typeof end === "undefined") {
+    end = start;
+    start = 0;
+  }
+
+  for (let i = start; i <= end; i += step) {
+    output.push(i);
+  }
+
+  return output;
+};

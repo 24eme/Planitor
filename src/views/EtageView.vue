@@ -10,15 +10,17 @@ import { ecrirePostes, fetchPostes, fetchDatas } from "@/store/postes";
 import { provide, readonly, ref, unref, watch, computed, capitalize } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { newHistoryEntry, PosteStatuts } from "@/store/posteData";
+import { passagePush } from "@/utils/router.js";
 
 const route = useRoute();
 const router = useRouter();
 
 const clientName = ref(fetchDatas()).value.etablissementRS;
 const postes = ref(fetchPostes());
-const selectedPoste = ref({});
+const selectedPoste = ref(null);
 const selectedFilters = ref([]);
 const loadedEtage = ref();
+const loadedEtageId = ref();
 
 const showListe = ref(false);
 
@@ -73,9 +75,9 @@ const filtersList = computed(() => {
 watch(() => route.params.etage, checkEtage, { immediate: true });
 watch(selectedPoste, (poste) => {
     if (poste === undefined) {
-        router.push({ name: "etage" });
+      passagePush(router, { name: "etage", params: { etage: loadedEtageId.value } });
     } else {
-        router.push({ name: "posteInfos", params: { poste: poste.id } });
+      passagePush(router, { name: "posteInfos", params: { etage: loadedEtageId.value, poste: poste.id } });
     }
 });
 
@@ -84,13 +86,13 @@ selectedPoste.value = postes.value.find((p) => p.id === route.params.poste);
 provide("selectedPoste", readonly(selectedPoste))
 provide("filteredPostes", readonly(filteredPostes))
 
-function checkEtage(paramEtage) {
-    const etage = etagesConfig.find((e) => normalizeLabel(e.label) === paramEtage);
+function checkEtage(paramEtageId) {
+    const etage = etagesConfig.find((e) => String(e.id) === String(paramEtageId));
     if (!etage) {
-        router.push({ name: 'home' }); //pseudo 404
-        return;
+      passagePush(router, { name: 'home' });
+      return;
     }
-
+    loadedEtageId.value = etage.id;
     loadedEtage.value = etage.label;
 }
 
@@ -114,7 +116,7 @@ function startNewTournee() {
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
                 <div class="col-auto d-flex me-3">
-                    <RouterLink :to="{ name: 'home' }">
+                    <RouterLink :to="{ name: 'home', params: { passageId: route.params.passageId } }">
                         <i
                             class="bi bi-arrow-left-square fs-1 align-self-center"
                         ></i
@@ -138,6 +140,7 @@ function startNewTournee() {
 
         <Carte
             v-if="!showListe"
+            :key="`${route.params.passageId}::${loadedEtage}`"
             carteId="carte"
             carteHeight="100%"
             carteWidth="100%"
@@ -161,10 +164,9 @@ function startNewTournee() {
 
         <FAB
             mainTitle="Ajouter un poste"
-            :mainLink="{ name: 'addInfoPoste' }"
+            :mainLink="{ name: 'addInfoPoste', params: { passageId: route.params.passageId } }"
             :mainIcons="{ main: 'bi-geo-alt', stack: 'bi-plus' }"
-        >
-        </FAB>
+        />
 
         <button class="btn btn-link opacity-50 position-absolute bottom-0" @click="startNewTournee">[RESET]</button>
 

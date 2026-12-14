@@ -1,6 +1,6 @@
 const DB_NAME = 'planitor'
 const DB_VERSION = 1
-const STORE = 'planImages'
+const STORE_PLANIMAGE = 'planImages'
 
 let dbPromise = null
 
@@ -12,12 +12,19 @@ function openDB() {
     const req = indexedDB.open(DB_NAME, DB_VERSION);
     req.onupgradeneeded = (e) => {
       const db = e.target.result;
-      if (!db.objectStoreNames.contains(STORE)) {
-        db.createObjectStore(STORE);
+      if (!db.objectStoreNames.contains(STORE_PLANIMAGE)) {
+        db.createObjectStore(STORE_PLANIMAGE);
       }
     }
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
+    req.onblocked = () => {
+      dbPromise = null;
+      reject(new Error('IndexedDB bloquée'));
+    };
   })
   return dbPromise;
 }
@@ -31,8 +38,8 @@ function wrapRequest(req) {
 
 export async function putPlanImage(planId, blob) {
   const db = await openDB();
-  const tx = db.transaction(STORE, 'readwrite');
-  tx.objectStore(STORE).put(blob, planId);
+  const tx = db.transaction(STORE_PLANIMAGE, 'readwrite');
+  tx.objectStore(STORE_PLANIMAGE).put(blob, planId);
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
@@ -42,17 +49,35 @@ export async function putPlanImage(planId, blob) {
 
 export async function getPlanImage(planId) {
   const db = await openDB();
-  return wrapRequest(db.transaction(STORE, 'readonly').objectStore(STORE).get(planId));
+  return wrapRequest(db.transaction(STORE_PLANIMAGE, 'readonly').objectStore(STORE_PLANIMAGE).get(planId));
 }
 
-export async function deletePlanImage(planId) {
+export async function deletePlanImages(planId) {
+  if (! planId) {
+    throw new Error("deletePlanImages : planId null");
+  }
   const db = await openDB();
-  const tx = db.transaction(STORE, 'readwrite');
-  tx.objectStore(STORE).delete(planId);
+  const tx = db.transaction(STORE_PLANIMAGE, 'readwrite');
+  const store = tx.objectStore(STORE_PLANIMAGE);
+  const prefix = `${planId}::`;
+
+  const req = store.openCursor();
+  req.onsuccess = (e) => {
+    const cursor = e.target.result;
+    if (!cursor) {
+      return;
+    }
+    if (String(cursor.key).startsWith(prefix)) {
+      cursor.delete();
+    }
+    cursor.continue();
+  };
+
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
-  })
+    tx.onabort = () => reject(tx.error);
+  });
 }
 
 export function dataURLtoBlob(dataUrl) {
@@ -63,6 +88,8 @@ export function dataURLtoBlob(dataUrl) {
   }
   const bin = atob(b64);
   const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
   return new Blob([bytes], { type: mimeMatch[1] });
 }

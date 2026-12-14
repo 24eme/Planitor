@@ -1,7 +1,7 @@
 <script setup>
 import UploadPlan from "../components/uploadPlan.vue";
-import { etagesConfig } from "@/store/etages";
-import { fetchDatas, fetchPostes, construirePayloadPourServeur } from "@/store/postes";
+import { etagesConfig, etageid2label } from "@/store/etages";
+import { fetchDatas, fetchPostes, isCurrentPassageBrouillon, envoyerTousPassagesBrouillon } from "@/store/postes";
 import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
@@ -14,6 +14,8 @@ const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());
 const postes = ref(fetchPostes());
+
+const currentIsBrouillon = computed(() => isCurrentPassageBrouillon());
 
 
 function getNbPostes(etage) {
@@ -54,8 +56,7 @@ onMounted(() => {
   }
   window.addEventListener("click", function (e) {
     if (e.target == pdfGenerationButton.value) {
-      generatePdfAnnexes(annexesHtml);
-      save(datas.value);
+      // generatePdfAnnexes(annexesHtml);
     }
   });
 });
@@ -82,15 +83,13 @@ function generatePdfAnnexes(annexesHtml) {
 }
 
 
-async function save(datas) {
-  const payload = await construirePayloadPourServeur();
-  const res = await fetch(urlSendToApi + datas.passageId, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload),
-  })
-  if (! res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+async function save() {
+  try {
+    await envoyerTousPassagesBrouillon(urlSendToApi);
+    location.reload();
+  } catch (e) {
+    console.error("Envoi échoué :", e);
+    alert("Envoi échoué, veuillez réessayer");
   }
 }
 
@@ -118,7 +117,7 @@ async function save(datas) {
               <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
                   :to="{
                       name: 'etage',
-                      params: { etage: normalizeLabel(etage.label) },
+                      params: { etage: etage.id },
                   }"
                   >{{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
               </RouterLink>
@@ -143,7 +142,11 @@ async function save(datas) {
 
               </AnnexesPDF>
 
-              <button class="btn btn-outline-primary btn-send-tournee custom-btn-primary" ref="pdfGenerationButton"
+              <div v-if="currentIsBrouillon" class="alert alert-warning mb-2">
+                Ce passage n'a pas été transmis dans la tournée
+              </div>
+
+              <button class="btn btn-outline-primary btn-send-tournee custom-btn-primary" ref="pdfGenerationButton" @click="save"
               >
                 Envoyer dans la tournée
               </button>

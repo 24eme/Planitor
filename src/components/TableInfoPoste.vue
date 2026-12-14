@@ -145,7 +145,7 @@ function formatDate(datestring) {
                         </tr>
                         <tr>
                             <td>Étage</td>
-                            <td>{{ etageid2label(poste.etage) }}</td>
+                            <td>a completer</td>
                         </tr>
                         <tr>
                             <td>Zone</td>
@@ -254,7 +254,6 @@ function formatDate(datestring) {
             </div>
         </div>
 
-        <router-view></router-view>
     </div>
 
     <div
@@ -265,14 +264,28 @@ function formatDate(datestring) {
             Préc.
         </button>
         <RouterLink
-            :to="{ name: 'editInfoPoste' }"
+            :to="{
+                name: 'editInfoPoste',
+                params: {
+                    passageId: route.params.passageId,
+                    etage: route.params.etage,
+                    poste: route.params.poste,
+                },
+            }"
             class="vstack btn btn-container"
         >
             <span class="bi bi-pencil-square"></span>
             Modifier
         </RouterLink>
         <RouterLink
-            :to="{ name: 'posteHistory' }"
+          :to="{
+              name: 'posteHistory',
+              params: {
+                  passageId: route.params.passageId,
+                  etage: route.params.etage,
+                  poste: route.params.poste,
+              },
+          }"
             class="vstack btn btn-container"
         >
             <span class="bi bi-layer-backward"></span>
