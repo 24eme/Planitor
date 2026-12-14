@@ -70,20 +70,24 @@ const availablePosteNumbers = computed(() => {
       return [];
     }
 
+    const currentId = props.isExistingPoste ? route.params.poste : null;
+
     const etagePostes = allPostes.value.filter(
         (p) => p.etage === posteData.etage
                && getPrefixPoste(p.typePoste) === prefix,
     );
 
     const used = etagePostes
+        .filter((p) => p.id !== currentId)
         .map((p) => parseInt(p.idPoste))
         .filter(Number.isInteger);
 
-    if (used.length === 0) {
-      return [1];
-    }
+    const allNums = etagePostes
+        .map((p) => parseInt(p.idPoste))
+        .filter(Number.isInteger);
+    const max = allNums.length > 0 ? Math.max(...allNums) : 0;
 
-    return range(1, Math.max(...used) + 1).filter((i) => !used.includes(i));
+    return range(1, max + 1).filter((i) => !used.includes(i));
 });
 
 watch(
