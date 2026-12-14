@@ -1,6 +1,6 @@
 <script setup>
 import UploadPlan from "../components/uploadPlan.vue";
-import { etagesConfig, etageid2label } from "@/store/etages";
+import { etagesConfig } from "@/store/etages";
 import { fetchDatas, fetchPostes, isCurrentPassageBrouillon, envoyerTousPassagesBrouillon } from "@/store/postes";
 import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";

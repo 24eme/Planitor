@@ -1,5 +1,4 @@
 import { ref, computed, watch } from "vue";
-import { normalizeLabel } from "./etages.js";
 import {
   getPlanImage,
   putPlanImage,

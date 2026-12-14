@@ -1,5 +1,5 @@
 <script setup>
-import { posteData, PosteStatuts, getPrefixPoste, NomPoste, getNomPoste } from "@/store/posteData.js";
+import { posteData, getPrefixPoste, NomPoste } from "@/store/posteData.js";
 import { etagesConfig, etageid2label } from "@/store/etages.js";
 import { useRoute } from "vue-router";
 import { ref, computed, watch, onMounted } from "vue";
