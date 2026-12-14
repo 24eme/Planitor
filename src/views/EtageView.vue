@@ -116,7 +116,7 @@ function startNewTournee() {
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
                 <div class="col-auto d-flex me-3">
-                    <RouterLink :to="{ name: 'home' }">
+                    <RouterLink :to="{ name: 'home', params: { passageId: route.params.passageId } }">
                         <i
                             class="bi bi-arrow-left-square fs-1 align-self-center"
                         ></i
@@ -140,6 +140,7 @@ function startNewTournee() {
 
         <Carte
             v-if="!showListe"
+            :key="`${route.params.passageId}::${loadedEtage}`"
             carteId="carte"
             carteHeight="100%"
             carteWidth="100%"
@@ -163,10 +164,9 @@ function startNewTournee() {
 
         <FAB
             mainTitle="Ajouter un poste"
-            :mainLink="{ name: 'addInfoPoste' }"
+            :mainLink="{ name: 'addInfoPoste', params: { passageId: route.params.passageId } }"
             :mainIcons="{ main: 'bi-geo-alt', stack: 'bi-plus' }"
-        >
-        </FAB>
+        />
 
         <button class="btn btn-link opacity-50 position-absolute bottom-0" @click="startNewTournee">[RESET]</button>
 
