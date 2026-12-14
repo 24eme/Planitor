@@ -31,7 +31,7 @@ function construireCleImage(etage) {
   if (planId == null) {
     return null;
   }
-  return `${planId}::${normalizeLabel(etage.label)}::${etage.id}`;
+  return `${planId}::${etage.id}`;
 }
 
 async function resoudreImage(etage) {

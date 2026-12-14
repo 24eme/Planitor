@@ -44,7 +44,7 @@ export async function ajouterEtage(label, blob, bounds) {
 
   etages[nextIndex] = { label, bounds }
 
-  await putPlanImage(`${planId}::${normalizeLabel(label)}::${nextIndex}`, blob)
+  await putPlanImage(`${planId}::${nextIndex}`, blob)
 
   ecrirePlan({ ...plan, etages })
   etagesConfig.push({ id: String(nextIndex), label, bounds })
