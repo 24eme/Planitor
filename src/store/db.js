@@ -52,7 +52,10 @@ export async function getPlanImage(planId) {
   return wrapRequest(db.transaction(STORE_PLANIMAGE, 'readonly').objectStore(STORE_PLANIMAGE).get(planId));
 }
 
-export async function deletePlanImage(planId) {
+export async function deletePlanImages(planId) {
+  if (! planId) {
+    throw new Error("deletePlanImages : planId null");
+  }
   const db = await openDB();
   const tx = db.transaction(STORE_PLANIMAGE, 'readwrite');
   const store = tx.objectStore(STORE_PLANIMAGE);
@@ -73,7 +76,8 @@ export async function deletePlanImage(planId) {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
-  })
+    tx.onabort = () => reject(tx.error);
+  });
 }
 
 export function dataURLtoBlob(dataUrl) {
