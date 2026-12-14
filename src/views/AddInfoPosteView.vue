@@ -142,12 +142,10 @@ onMounted(() => {
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
                 <div class="col-auto d-flex me-3">
-                    <RouterLink
-                        :to="{
-                            name: 'etage',
-                            params: { etage: posteData.etage },
-                        }"
-                    >
+                  <RouterLink :to="{
+                      name: 'etage',
+                      params: { passageId: route.params.passageId, etage: route.params.etage }
+                  }">
                         <i class="bi bi-arrow-left-square fs-1 align-self-center" style="color: black;"></i></RouterLink>
                 </div>
                 <div class="col-auto flex-grow-1">
@@ -235,7 +233,7 @@ onMounted(() => {
         <div class="m-2 row">
             <component
                 :is="isValidPosteId ? 'router-link' : 'span'"
-                :to="{ name: 'addCoordonneesPoste' }"
+                :to="{ name: 'addCoordonneesPoste', params: { passageId: route.params.passageId } }"
                 class="btn btn-primary custom-btn-primary"
                 :class="isValidPosteId ? '' : 'disabled'"
             >
