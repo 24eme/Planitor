@@ -10,6 +10,7 @@ import { ecrirePostes, fetchPostes, fetchDatas } from "@/store/postes";
 import { provide, readonly, ref, unref, watch, computed, capitalize } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { newHistoryEntry, PosteStatuts } from "@/store/posteData";
+import { passagePush } from "@/utils/router.js";
 
 const route = useRoute();
 const router = useRouter();
@@ -19,6 +20,7 @@ const postes = ref(fetchPostes());
 const selectedPoste = ref({});
 const selectedFilters = ref([]);
 const loadedEtage = ref();
+const loadedEtageId = ref();
 
 const showListe = ref(false);
 
@@ -73,9 +75,9 @@ const filtersList = computed(() => {
 watch(() => route.params.etage, checkEtage, { immediate: true });
 watch(selectedPoste, (poste) => {
     if (poste === undefined) {
-        router.push({ name: "etage" });
+      passagePush(router, { name: "etage", params: { etage: loadedEtageId.value } });
     } else {
-        router.push({ name: "posteInfos", params: { poste: poste.id } });
+      passagePush(router, { name: "posteInfos", params: { etage: loadedEtageId.value, poste: poste.id } });
     }
 });
 
@@ -84,13 +86,13 @@ selectedPoste.value = postes.value.find((p) => p.id === route.params.poste);
 provide("selectedPoste", readonly(selectedPoste))
 provide("filteredPostes", readonly(filteredPostes))
 
-function checkEtage(paramEtage) {
-    const etage = etagesConfig.find((e) => normalizeLabel(e.label) === paramEtage);
+function checkEtage(paramEtageId) {
+    const etage = etagesConfig.find((e) => String(e.id) === String(paramEtageId));
     if (!etage) {
-        router.push({ name: 'home' }); //pseudo 404
-        return;
+      passagePush(router, { name: 'home' });
+      return;
     }
-
+    loadedEtageId.value = etage.id;
     loadedEtage.value = etage.label;
 }
 
