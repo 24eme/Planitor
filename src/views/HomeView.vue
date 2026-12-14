@@ -1,7 +1,7 @@
 <script setup>
 import UploadPlan from "../components/uploadPlan.vue";
 import { etagesConfig, etageid2label } from "@/store/etages";
-import { fetchDatas, fetchPostes, construirePayloadPourServeur } from "@/store/postes";
+import { fetchDatas, fetchPostes, isCurrentPassageBrouillon, envoyerTousPassagesBrouillon } from "@/store/postes";
 import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
@@ -13,6 +13,8 @@ const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());
 const postes = ref(fetchPostes());
+
+const currentIsBrouillon = computed(() => isCurrentPassageBrouillon());
 
 
 function getNbPostes(etage) {
@@ -80,15 +82,13 @@ function generatePdfAnnexes(annexesHtml) {
 }
 
 
-async function save(datas) {
-  const payload = await construirePayloadPourServeur();
-  const res = await fetch(urlSendToApi + datas.passageId, {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify(payload),
-  })
-  if (! res.ok) {
-    throw new Error(`HTTP ${res.status}`);
+async function save() {
+  try {
+    await envoyerTousPassagesBrouillon(urlSendToApi);
+    location.reload();
+  } catch (e) {
+    console.error("Envoi échoué :", e);
+    alert("Envoi échoué, veuillez réessayer");
   }
 }
 
@@ -140,6 +140,10 @@ async function save(datas) {
               >
 
               </AnnexesPDF>
+
+              <div v-if="currentIsBrouillon" class="alert alert-warning mb-2">
+                Ce passage n'a pas été transmis dans la tournée
+              </div>
 
               <button class="btn btn-outline-primary btn-send-tournee custom-btn-primary" ref="pdfGenerationButton" @click="save"
               >
