@@ -54,7 +54,7 @@ function diffGet(index, type) {
 }
 
 function buildDiff() {
-  history.forEach((_h, i) => {
+  history.value.forEach((_h, i) => {
     diff[i] = getDiff(i)
   })
 }

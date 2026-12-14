@@ -1,14 +1,12 @@
 <script setup>
 import UploadPlan from "../components/uploadPlan.vue";
-import { etagesConfig, etageid2label } from "@/store/etages";
+import { etagesConfig } from "@/store/etages";
 import { fetchDatas, fetchPostes, isCurrentPassageBrouillon, envoyerTousPassagesBrouillon } from "@/store/postes";
 import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
-import { APIConfig } from "@/store/APIConfig";
 
-const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
 const clientName = ref(fetchDatas()).value.raisonSociale;
 const clientAdresse = ref(fetchDatas()).value.adresse;
 const clientNomenclature = ref(fetchDatas()).value.nomenclature;
@@ -87,7 +85,7 @@ function generatePdfAnnexes(annexesHtml) {
 
 async function save() {
   try {
-    await envoyerTousPassagesBrouillon(urlSendToApi);
+    await envoyerTousPassagesBrouillon();
     location.reload();
   } catch (e) {
     console.error("Envoi échoué :", e);
@@ -101,15 +99,9 @@ async function save() {
     <main class="container-fluid g-0 vstack fullscreen">
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
-                <div class="col-auto d-flex me-3">
-                    <i onclick="document.location.href = localStorage.getItem('url')"
-                        class="bi bi-arrow-left-square fs-1 align-self-center"
-                    ></i>
-                </div>
-                <div class="col-auto">
-                    <h1 class="m-0">{{ clientName }}</h1>
-                    <h4 class="m-0">{{ clientAdresse }}</h4>
-                </div>
+                <button class="btn" onclick="document.location.href = localStorage.getItem('url');" ><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></button>
+                <h1 class="m-0">{{ clientName }}</h1>
+                <h4 class="m-0">{{ clientAdresse }}</h4>
             </div>
         </nav>
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { posteData, getNomPoste } from "@/store/posteData.js";
+import { getNomPoste } from "@/store/posteData.js";
 
 
 const annexesHtml = ref();

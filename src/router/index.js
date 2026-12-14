@@ -39,6 +39,7 @@ const routes = [
     path: "/:passageId/etage/:etage/p/add/coordonnees",
     name: "addCoordonneesPoste",
     component: () => import("@/views/AddCoordonneesPosteView.vue"),
+    props: { isExistingPoste: false },
   },
   {
     path: "/:passageId/etage/:etage/p/:poste/edit",
@@ -46,6 +47,12 @@ const routes = [
     component: () => import("@/views/AddInfoPosteView.vue"),
     props: { isExistingPoste: true },
   },
+  {
+    path: "/:passageId/etage/:etage/p/:poste/move",
+    name: "updateCoordonneesPoste",
+    component: () => import("@/views/AddCoordonneesPosteView.vue"),
+    props: { isExistingPoste: true },
+  }
 ];
 
 const router = createRouter({
