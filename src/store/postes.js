@@ -156,6 +156,7 @@ export async function importFromServer(options = {}) {
         id: planId,
         dateCreation:  planFromServer.dateCreation,
         etablissement: planFromServer.etablissement,
+        raisonSociale: planFromServer.raisonSociale,
         identifiant:   planFromServer.identifiant,
         etages:        etagesMeta,
       };
