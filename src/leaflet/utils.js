@@ -1,5 +1,17 @@
 import { getPrefixPoste } from '@/store/posteData';
 
+export const _debounce = (callback, wait = 250) => {
+  let timeoutId = null;
+
+  return (...args) => {
+    window.clearTimeout(timeoutId);
+
+    timeoutId = window.setTimeout(() => {
+      callback.apply(null, args);
+    }, wait);
+  };
+};
+
 // @see https://github.com/tomickigrzegorz/leaflet-examples/blob/1c10e0f8f7daefaa1b3abe2d67aaf4ed4c09e72e/docs/67.add-data-attribute-to-marker/script.js#L30
 L.PosteIcon = L.DivIcon.extend({
   createIcon: function (oldIcon) {
