@@ -6,9 +6,7 @@ import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
-import { APIConfig } from "@/store/APIConfig";
 
-const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
 const clientName = ref(fetchDatas()).value.raisonSociale;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
@@ -85,7 +83,7 @@ function generatePdfAnnexes(annexesHtml) {
 
 async function save() {
   try {
-    await envoyerTousPassagesBrouillon(urlSendToApi);
+    await envoyerTousPassagesBrouillon();
     location.reload();
   } catch (e) {
     console.error("Envoi échoué :", e);

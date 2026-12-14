@@ -9,6 +9,7 @@ import { APIConfig } from "./APIConfig.js";
 
 const STORAGE_KEY = "datas";
 const urlGetApi = APIConfig.baseURL + APIConfig.urlGet;
+const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
 
 function createEmptyPassage() {
   return { plan: null, postes: [], brouillon: false, lastSyncedAt: null };
@@ -315,12 +316,21 @@ async function nettoyerPassagesSynchronises(passageIds) {
   }
 }
 
-export async function envoyerTousPassagesBrouillon(urlEnvoi) {
+export async function envoyerTousPassagesBrouillon() {
   const payloads = await construirePayloadTousPassagesBrouillon();
   if (payloads.length === 0) {
     return { envoyes: [] };
   }
 
+  const passageId = currentPassageIdRef.value;
+  if (!passageId) {
+    console.error(
+      "envoyerTousPassagesBrouillon : aucun passage courant défini",
+    );
+    return;
+  }
+
+  const urlEnvoi = urlSendToApi + passageId
   const res = await fetch(urlEnvoi, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
