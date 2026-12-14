@@ -1,4 +1,4 @@
-brouillonimport { ref, computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { normalizeLabel } from './etages.js'
 import { getPlanImage, putPlanImage, dataURLtoBlob, deletePlanImages } from './db.js'
 
@@ -165,11 +165,11 @@ export async function importFromServer(options = {}) {
 
     if (!storageRef.value[passageId]) {
       storageRef.value[passageId] = createEmptyPassage();
-      storageRef.value[passageId].plan = planMeta;
-      storageRef.value[passageId].postes = postesArray;
-      storageRef.value[passageId].brouillon = false;
-      storageRef.value[passageId].lastSyncedAt = new Date().toISOString();
     }
+    storageRef.value[passageId].plan = planMeta;
+    storageRef.value[passageId].postes = postesArray;
+    storageRef.value[passageId].brouillon = false;
+    storageRef.value[passageId].lastSyncedAt = new Date().toISOString();
   } catch (e) {
     console.error('mauvaise réception des données : ', e);
   }
@@ -273,7 +273,7 @@ async function construirePayloadUnPassage(passageId, passage) {
 }
 
 export async function construirePayloadTousPassagesBrouillon() {
-  const entrees = Object.entries(storageRef.value).filter(([, p]) => p.dirty);
+  const entrees = Object.entries(storageRef.value).filter(([, p]) => p.brouillon);
   return Promise.all(entrees.map(([id, p]) => construirePayloadUnPassage(id, p)));
 }
 
