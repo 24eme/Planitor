@@ -1,4 +1,4 @@
-# OpenCarto
+# Planitor
 
 Projet de suivi d'infestation
 

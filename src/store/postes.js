@@ -140,6 +140,7 @@ export async function importFromServer(options = {}) {
     const planFromServer = toArray(datas.plan)[0];
     const postesArray = toArray(datas.postes);
     const raisonSociale = datas.raisonSociale;
+    const adresse = datas.adresse;
 
     let planMeta = null;
     const imagesToStore = [];
@@ -183,6 +184,7 @@ export async function importFromServer(options = {}) {
     storageRef.value[passageId].brouillon = false;
     storageRef.value[passageId].lastSyncedAt = new Date().toISOString();
     storageRef.value[passageId].raisonSociale = raisonSociale;
+    storageRef.value[passageId].adresse = adresse;
   } catch (e) {
     console.error("mauvaise réception des données : ", e);
   }
@@ -280,6 +282,7 @@ async function construirePayloadUnPassage(passageId, passage) {
         dateCreation: plan.dateCreation,
         etablissement: plan.etablissement,
         raisonSociale: plan.raisonSociale,
+        adresse: plan.adresse,
         identifiant: plan.identifiant,
         etages: etagesArray,
       },
