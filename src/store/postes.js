@@ -153,7 +153,7 @@ export async function importFromServer(options = {}) {
         if (etage.image) {
           try {
             imagesToStore.push({
-              id: `${planId}::${normalizeLabel(etage.label)}::${index}`,
+              id: `${planId}::${index}`,
               blob: dataURLtoBlob(etage.image),
             });
           } catch (e) {
@@ -262,7 +262,7 @@ async function construirePayloadUnPassage(passageId, passage) {
     const etagesArray = await Promise.all(
       Object.entries(plan.etages).map(async ([index, etage]) => {
         const blob = await getPlanImage(
-          `${planId}::${normalizeLabel(etage.label)}::${index}`,
+          `${planId}::${index}`,
         );
         if (!blob) {
           return { label: etage.label, bounds: etage.bounds };

@@ -140,7 +140,6 @@ function startNewTournee() {
 
         <Carte
             v-if="!showListe"
-            :key="`${route.params.passageId}::${loadedEtage}`"
             carteId="carte"
             carteHeight="100%"
             carteWidth="100%"
