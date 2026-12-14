@@ -196,9 +196,9 @@ function formatDate(datestring) {
                                         ></i>
                                     </button>
                                     <div
-                                        v-show="anomaliesOuvertes"
                                         id="anomalies-dropdown"
-                                        class="dropdown-menu show w-100 p-2 mt-1"
+                                        class="dropdown-menu w-100 p-2 mt-1"
+                                        :class="{ show: anomaliesOuvertes }"
                                         style="max-height: 250px; overflow-y: auto"
                                     >
                                         <div
@@ -234,7 +234,7 @@ function formatDate(datestring) {
                                     id="detailAutre"
                                     type="text"
                                     class="form-control form-control-sm"
-                                    v-model="detailAutre"
+                                    v-model.trim="detailAutre"
                                     placeholder="Précisez l'anomalie constatée"
                                     maxlength="500"
                                 />
