@@ -7,6 +7,3 @@ export const APIConfig = {
   urlGet: "/tournee-technicien/planitor/suivi_infestation/get_in_app/",
   urlSave: "/tournee-technicien/planitor/suivi_infestation/save_in_tournee/",
 };
-
-console.log(APIConfig.headers);
-console.log(APIConfig.baseURL)
