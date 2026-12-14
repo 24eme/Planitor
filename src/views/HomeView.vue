@@ -116,7 +116,7 @@ async function save() {
               <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
                   :to="{
                       name: 'etage',
-                      params: { etage: etageid2label(rang) },
+                      params: { etage: etage.id },
                   }"
                   >{{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
               </RouterLink>
