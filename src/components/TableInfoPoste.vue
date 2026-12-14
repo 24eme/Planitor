@@ -139,14 +139,6 @@ function formatDate(datestring) {
                 <table class="table table-striped-columns">
                     <tbody>
                         <tr>
-                            <td>Créé le</td>
-                            <td>{{ formatDate(poste.creeLe) }}</td>
-                        </tr>
-                        <tr>
-                            <td>Étage</td>
-                            <td>a completer</td>
-                        </tr>
-                        <tr>
                             <td>Zone</td>
                             <td>{{ poste.zone }}</td>
                         </tr>
