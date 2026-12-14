@@ -8,7 +8,7 @@ import { importEtagesDepuisStorage } from "@/store/etages.js";
 
 const routes = [
   {
-    path: "/:passageId/home",
+    path: "/:passageId",
     name: "home",
     component: () => import("@/views/HomeView.vue"),
   },

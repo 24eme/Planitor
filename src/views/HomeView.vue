@@ -9,7 +9,7 @@ import { jsPDF } from "jspdf";
 import { APIConfig } from "@/store/APIConfig";
 
 const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
-const clientName = ref(fetchDatas()).value.etablissementRS;
+const clientName = ref(fetchDatas()).value.raisonSociale;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());
