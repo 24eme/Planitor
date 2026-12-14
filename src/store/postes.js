@@ -292,7 +292,7 @@ async function construirePayloadUnPassage(passageId, passage) {
     ];
   }
 
-  return { passageId, postes: passage.postes, passage: passagePayload };
+  return { passageId, postes: passage.postes, plan: passagePayload };
 }
 
 export async function construirePayloadTousPassagesBrouillon() {
