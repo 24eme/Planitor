@@ -130,6 +130,7 @@ export async function importFromServer(options = {}) {
 
     const planFromServer = toArray(datas.plan)[0];
     const postesArray = toArray(datas.postes);
+    const raisonSociale = datas.raisonSociale;
 
     let planMeta = null;
     const imagesToStore = [];
@@ -156,7 +157,6 @@ export async function importFromServer(options = {}) {
         id: planId,
         dateCreation:  planFromServer.dateCreation,
         etablissement: planFromServer.etablissement,
-        raisonSociale: planFromServer.raisonSociale,
         identifiant:   planFromServer.identifiant,
         etages:        etagesMeta,
       };
@@ -171,6 +171,7 @@ export async function importFromServer(options = {}) {
     storageRef.value[passageId].postes = postesArray;
     storageRef.value[passageId].brouillon = false;
     storageRef.value[passageId].lastSyncedAt = new Date().toISOString();
+    storageRef.value[passageId].raisonSociale = raisonSociale;
   } catch (e) {
     console.error('mauvaise réception des données : ', e);
   }
