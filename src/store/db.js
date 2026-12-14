@@ -17,7 +17,14 @@ function openDB() {
       }
     }
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error);
+    };
+    req.onblocked = () => {
+      dbPromise = null;
+      reject(new Error('IndexedDB bloquée'));
+    };
   })
   return dbPromise;
 }
