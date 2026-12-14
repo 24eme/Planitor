@@ -9,6 +9,7 @@ import { jsPDF } from "jspdf";
 
 const clientName = ref(fetchDatas()).value.raisonSociale;
 const clientAdresse = ref(fetchDatas()).value.adresse;
+const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());
@@ -85,7 +86,6 @@ function generatePdfAnnexes(annexesHtml) {
 async function save() {
   try {
     await envoyerTousPassagesBrouillon();
-    location.reload();
   } catch (e) {
     console.error("Envoi échoué :", e);
     alert("Envoi échoué, veuillez réessayer");
@@ -98,15 +98,9 @@ async function save() {
     <main class="container-fluid g-0 vstack fullscreen">
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
-                <div class="col-auto d-flex me-3">
-                    <i onclick="document.location.href = localStorage.getItem('url')"
-                        class="bi bi-arrow-left-square fs-1 align-self-center"
-                    ></i>
-                </div>
-                <div class="col-auto">
-                    <h1 class="m-0">{{ clientName }}</h1>
-                    <h4 class="m-0">{{ clientAdresse }}</h4>
-                </div>
+                <button class="btn" onclick="document.location.href = localStorage.getItem('url');" ><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></button>
+                <h1 class="m-0">{{ clientName }}</h1>
+                <h4 class="m-0">{{ clientAdresse }}</h4>
             </div>
         </nav>
 
@@ -166,6 +160,15 @@ async function save() {
                         {{ stat.value }}
                     </div>
                 </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex flex-column align-items-center gap-2 mb-2">
+              <h1>Nomenclature</h1>
+              <div>
+                <pre>{{ clientNomenclature }}</pre>
+              </div>
             </div>
         </div>
     </main>

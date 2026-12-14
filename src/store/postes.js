@@ -141,6 +141,7 @@ export async function importFromServer(options = {}) {
     const postesArray = toArray(datas.postes);
     const raisonSociale = datas.raisonSociale;
     const adresse = datas.adresse;
+    const nomenclature = datas.nomenclature;
 
     let planMeta = null;
     const imagesToStore = [];
@@ -185,6 +186,7 @@ export async function importFromServer(options = {}) {
     storageRef.value[passageId].lastSyncedAt = new Date().toISOString();
     storageRef.value[passageId].raisonSociale = raisonSociale;
     storageRef.value[passageId].adresse = adresse;
+    storageRef.value[passageId].nomenclature = nomenclature;
   } catch (e) {
     console.error("mauvaise réception des données : ", e);
   }
@@ -283,13 +285,14 @@ async function construirePayloadUnPassage(passageId, passage) {
         etablissement: plan.etablissement,
         raisonSociale: plan.raisonSociale,
         adresse: plan.adresse,
+        nomenclature: plan.nomenclature,
         identifiant: plan.identifiant,
         etages: etagesArray,
       },
     ];
   }
 
-  return { passageId, postes: passage.postes, passage: passagePayload };
+  return { passageId, postes: passage.postes, plan: passagePayload };
 }
 
 export async function construirePayloadTousPassagesBrouillon() {
