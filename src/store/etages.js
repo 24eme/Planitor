@@ -2,11 +2,11 @@ import { reactive } from 'vue'
 import { datasRef, ecrirePlan, getCurrentPassageId } from './postes.js'
 import { putPlanImage } from './db.js'
 
-export const etagesConfig = reactive([])
+export const etagesConfig = reactive([]);
 
 export function etageid2label(etageId) {
-  const found = etagesConfig.find((etage) => etage.id === etageId));
-  return found.label;
+  const found = etagesConfig.find((etage) => String(etage.id) === String(etageId));
+  return found?.label ?? null;
 }
 
 export function normalizeLabel(label) {
