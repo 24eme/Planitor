@@ -4,9 +4,10 @@ import { etagesConfig, etageid2label } from "@/store/etages.js";
 import { useRoute } from "vue-router";
 import { ref, computed, watch, onMounted } from "vue";
 import Autocomplete from "@/components/Autocomplete.vue";
-import { fetchPostes, range } from "@/store/postes";
+import { fetchPostes, range, fetchDatas } from "@/store/postes";
 
 const route = useRoute();
+const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 
 const etage = etagesConfig.find(
   (e) => String(e.id) === String(route.params.etage)
@@ -113,6 +114,8 @@ const prefixPoste = computed (() => getPrefixPoste(posteData.typePoste));
 const autocompleteZones = ref();
 const isDisabled = ref(false);
 
+const nomenclatureOuverte = ref(false);
+
 
 onMounted(() => {
   const autocompleteOptions = autocompleteZones.value.children[1].children[1];
@@ -204,6 +207,31 @@ onMounted(() => {
 
             </div>
 
+            <hr />
+
+            <div class="my-2">
+                <button
+                    type="button"
+                    class="btn btn-link p-0 w-100 text-decoration-none text-reset d-flex justify-content-between align-items-center nomenclature-toggle"
+                    :aria-expanded="nomenclatureOuverte"
+                    aria-controls="nomenclature-content"
+                    @click="nomenclatureOuverte = !nomenclatureOuverte"
+                >
+                    <h5 class="fw-bold">Nomenclature</h5>
+                    <i
+                        class="bi bi-chevron-down fs-5 transition-rotate nomenclature-chevron"
+                        :class="{ 'rotate-180': nomenclatureOuverte }"
+                    ></i>
+                </button>
+
+                <div
+                    v-show="nomenclatureOuverte"
+                    id="nomenclature-content"
+                    class="border rounded p-2 mt-2"
+                >
+                    <pre class="m-0">{{ clientNomenclature }}</pre>
+                </div>
+            </div>
 
             <div class="my-2 mt-auto">
                 <hr />
@@ -260,5 +288,19 @@ onMounted(() => {
 
 .poste-id-input {
   text-indent: 1rem;
+}
+
+.nomenclature-chevron {
+    color: #000;
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+
+.rotate-180 {
+    transform: rotate(180deg);
+}
+
+pre {
+    white-space: pre-wrap;
 }
 </style>

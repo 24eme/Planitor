@@ -9,6 +9,7 @@ import { jsPDF } from "jspdf";
 
 const clientName = ref(fetchDatas()).value.raisonSociale;
 const clientAdresse = ref(fetchDatas()).value.adresse;
+const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());
@@ -160,6 +161,15 @@ async function save() {
                         {{ stat.value }}
                     </div>
                 </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex flex-column align-items-center gap-2 mb-2">
+              <h1>Nomenclature</h1>
+              <div>
+                <pre>{{ clientNomenclature }}</pre>
+              </div>
             </div>
         </div>
     </main>
