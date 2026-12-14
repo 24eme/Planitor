@@ -3,10 +3,45 @@ import { setCurrentPassage, getCurrentPassageId, importFromServer } from '@/stor
 import { importEtagesDepuisStorage } from '@/store/etages.js'
 
 const routes = [
-  { path: '/:passageId/home', name: 'home', component: () => import('@/views/HomeView.vue') },
-  { path: '/:passageId/etage/:etage', name: 'etage', component: () => import('@/views/EtageView.vue') },
-  { path: '/:passageId/etage/:etage/p/:poste', name: 'posteInfos', component: () => import('@/components/TableInfoPoste.vue') },
-  { path: '/:passageId/addInfoPoste', name: 'addInfoPoste', component: () => import('@/views/AddInfoPoste.vue') },
+  {
+    path: '/:passageId/home',
+    name: 'home',
+    component: () => import('@/views/HomeView.vue'),
+  },
+  {
+    path: '/:passageId/etage/:etage',
+    name: 'etage',
+    component: () => import('@/views/EtageView.vue'),
+    children: [
+      {
+        path: 'p/:poste',
+        name: 'posteInfos',
+        component: () => import('@/components/TableInfoPoste.vue'),
+      },
+      {
+        path: 'p/:poste/history',
+        name: 'posteHistory',
+        component: () => import('@/components/TableHistoryPoste.vue'),
+      },
+    ],
+  },
+  {
+    path: '/:passageId/etage/:etage/p/add',
+    name: 'addInfoPoste',
+    component: () => import('@/views/AddInfoPosteView.vue'),
+    props: { isExistingPoste: false },
+  },
+  {
+    path: '/:passageId/etage/:etage/p/add/coordonnees',
+    name: 'addCoordonneesPoste',
+    component: () => import('@/views/AddCoordonneesPosteView.vue'),
+  },
+  {
+    path: '/:passageId/etage/:etage/p/:poste/edit',
+    name: 'editInfoPoste',
+    component: () => import('@/views/AddInfoPosteView.vue'),
+    props: { isExistingPoste: true },
+  },
 ]
 
 const router = createRouter({

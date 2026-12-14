@@ -1,9 +1,13 @@
 <script setup>
   import { RouterLink, RouterView } from 'vue-router';
+  import { watch } from 'vue';
+  import { useRoute } from 'vue-router';
+
+  const route = useRoute();
 </script>
 
 <template>
-  <RouterView />
+  <router-view :key="route.params.passageId" />
 </template>
 
 <style scoped>
