@@ -82,6 +82,9 @@ watch(poste, (newPoste) => {
     initFromPoste(newPoste);
 });
 
+watch(pourcentageConso, () => valider())
+watch(anomalies, () => valider())
+
 function valider() {
     if (!poste.value) {
       return;
@@ -101,12 +104,15 @@ function valider() {
             return [key, entry];
         })
     );
-    poste.value.statut = PosteStatuts.FAIT;
+
     if (!poste.value.history) {
         poste.value.history = [];
     }
+
     const commentaireHistory =
         pourcentageConso.value === VALEUR_NON_SUIVI ? LABEL_NON_SUIVI : "";
+
+    poste.value.statut = PosteStatuts.FAIT;
     poste.value.history.push(newHistoryEntry(poste.value, commentaireHistory));
     ecrirePostes(postesRef.value);
 }
@@ -245,12 +251,6 @@ function formatDate(datestring) {
                 <div class="text-secondary text-center" style="display: none">
                     <small>{{ poste.id }}</small>
                 </div>
-            </div>
-
-            <div class="d-flex justify-content-end mt-3">
-                <button class="btn btn-primary" @click="valider">
-                    Valider
-                </button>
             </div>
         </div>
 
