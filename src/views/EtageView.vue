@@ -17,7 +17,7 @@ const router = useRouter();
 
 const clientName = ref(fetchDatas()).value.etablissementRS;
 const postes = ref(fetchPostes());
-const selectedPoste = ref({});
+const selectedPoste = ref(null);
 const selectedFilters = ref([]);
 const loadedEtage = ref();
 const loadedEtageId = ref();
