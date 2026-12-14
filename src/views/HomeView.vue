@@ -10,6 +10,7 @@ import { APIConfig } from "@/store/APIConfig";
 
 const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
 const clientName = ref(fetchDatas()).value.raisonSociale;
+const clientAdresse = ref(fetchDatas()).value.adresse;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());
@@ -106,6 +107,7 @@ async function save() {
                 </div>
                 <div class="col-auto">
                     <h1 class="m-0">{{ clientName }}</h1>
+                    <h4 class="m-0">{{ clientAdresse }}</h4>
                 </div>
             </div>
         </nav>
