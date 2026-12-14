@@ -1,11 +1,10 @@
 <script setup>
-import { inject } from "vue";
-import { RouterLink } from "vue-router";
+import { computed } from "vue";
+import { RouterLink, useRoute } from "vue-router";
 import { PosteStatuts } from "@/store/posteData";
+import { postesRef } from "@/store/postes";
 
-const props = defineProps({
-    poste: Object,
-});
+const route = useRoute();
 
 const dateTimeLocale = globalThis.navigator.language;
 const dateOptions = {
@@ -18,8 +17,12 @@ const timeOptions = {
     hour: "numeric",
     minute: "numeric",
 };
-const poste = props.poste || inject("selectedPoste");
-const history = poste.value.history;
+
+const poste = computed(() =>
+    postesRef.value.find((p) => p.id === route.params.poste)
+);
+
+const history = computed(() => poste.value?.history ?? []);
 
 function formatDate(date) {
     const d = new Date(date);
@@ -37,7 +40,7 @@ function getStatutInfo(statut) {
 
 function getDiff(index) {
     const diff = calculateDiff(index);
-    const current = history[index].data;
+    const current = history.value[index].data;
     let build = [];
 
     Object.keys(diff).forEach((k) => {
@@ -52,8 +55,8 @@ function calculateDiff(index) {
         return {};
     }
 
-    const o1 = history[index].data;
-    const o2 = history[index - 1].data;
+    const o1 = history.value[index].data;
+    const o2 = history.value[index - 1].data;
 
     return Object.fromEntries(
         Object.entries(o2).filter(([k, v]) => {
@@ -71,7 +74,8 @@ function calculateDiff(index) {
         </div>
 
         <div class="fs-6">
-            <RouterLink :to="{ name: 'posteInfos' }">
+          <RouterLink :to="{
+            name: 'posteInfos', params: { passageId: route.params.passageId, etage: route.params.etage, poste: route.params.poste, } }">
                 <span class="cursor-pointer bi bi-arrow-left"></span> Retour
             </RouterLink>
         </div>
