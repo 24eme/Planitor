@@ -81,13 +81,11 @@ watch(poste, (newPoste) => {
     initFromPoste(newPoste);
 });
 
-watch(pourcentageConso, () => valider())
-watch(anomalies, () => valider())
-
 function valider() {
     if (!poste.value) {
       return;
     }
+
     if (autreCoche.value && !detailAutre.value.trim()) {
         alert("Merci de préciser l'anomalie « Autre ».");
         return;
@@ -159,6 +157,7 @@ function formatDate(datestring) {
                             <td>
                                 <select
                                     v-model.number="pourcentageConso"
+                                    @change="valider"
                                     class="form-select form-select-sm"
                                 >
                                     <option
