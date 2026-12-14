@@ -8,7 +8,7 @@ import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
 
 let urlSendToApi = "http://localhost:8000/app_dev.php/tournee-technicien/planitor/suivi_infestation/save_in_tournee/";
-const clientName = ref(fetchDatas()).value.etablissementRS;
+const clientName = ref(fetchDatas()).value.raisonSociale;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const datas = ref(fetchDatas());

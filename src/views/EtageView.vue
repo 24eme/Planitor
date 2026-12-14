@@ -15,7 +15,7 @@ import { passagePush } from "@/utils/router.js";
 const route = useRoute();
 const router = useRouter();
 
-const clientName = ref(fetchDatas()).value.etablissementRS;
+const clientName = ref(fetchDatas()).value.raisonSociale;
 const postes = ref(fetchPostes());
 const selectedPoste = ref(null);
 const selectedFilters = ref([]);
