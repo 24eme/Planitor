@@ -86,7 +86,6 @@ function generatePdfAnnexes(annexesHtml) {
 async function save() {
   try {
     await envoyerTousPassagesBrouillon();
-    location.reload();
   } catch (e) {
     console.error("Envoi échoué :", e);
     alert("Envoi échoué, veuillez réessayer");
