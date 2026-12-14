@@ -244,7 +244,7 @@ function blobToBase64(blob) {
 
 async function construirePayloadUnPassage(passageId, passage) {
   const plan = passage.plan;
-  let planPayload = [];
+  let passagePayload = [];
 
   if (plan && plan.etages && Object.keys(plan.etages).length > 0) {
     const planId = plan.id;
@@ -261,16 +261,17 @@ async function construirePayloadUnPassage(passageId, passage) {
         };
       })
     );
-    planPayload = [{
+    passagePayload = [{
       id: plan.id,
       dateCreation: plan.dateCreation,
       etablissement: plan.etablissement,
+      raisonSociale: plan.raisonSociale,
       identifiant: plan.identifiant,
       etages: etagesArray,
     }];
   }
 
-  return { passageId, postes: passage.postes, plan: planPayload };
+  return { passageId, postes: passage.postes, passage: passagePayload };
 }
 
 export async function construirePayloadTousPassagesBrouillon() {
