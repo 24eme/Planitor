@@ -6,30 +6,28 @@ import { ref, computed, watch, onMounted } from "vue";
 import Autocomplete from "@/components/Autocomplete.vue";
 import { fetchPostes, range, fetchDatas } from "@/store/postes";
 
-const route = useRoute();
-const clientNomenclature = ref(fetchDatas()).value.nomenclature;
-
-const etage = etagesConfig.find(
-  (e) => String(e.id) === String(route.params.etage)
-);
-posteData.etage = etage?.label ?? null;
-
 const props = defineProps({
   isExistingPoste: Boolean,
 });
 
+const route = useRoute();
+const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 const allPostes = ref(fetchPostes());
 const existingZones = ref([]);
 
-if (props.isExistingPoste) {
-  const existing = allPostes.value.find((p) => p.id === route.params.poste);
-  if (existing) {
-    Object.assign(posteData, existing);
-  }
-}
+const posteToEdit = props.isExistingPoste
+  ? allPostes.value.find((p) => p.id === route.params.poste) || posteData
+  : posteData
+  ;
 
-if (!posteData.etage) {
-  posteData.etage = etage?.label ?? null;
+const etage = etagesConfig.find(
+  (e) => String(e.id) === String(route.params.etage)
+);
+posteToEdit.etage = etage?.label ?? null;
+
+
+if (!posteToEdit.etage) {
+  posteToEdit.etage = etage?.label ?? null;
 }
 
 existingZones.value = [...new Set(allPostes.value.map((p) => p.zone))].sort();
@@ -38,26 +36,26 @@ if (existingZones.value.length < 1) {
 }
 
 const lastZone = computed(() => {
-  if (posteData.zone) {
-    return posteData.zone;
+  if (posteToEdit.zone) {
+    return posteToEdit.zone;
   }
-  const filtered = allPostes.value.filter((p) => p.etage === posteData.etage);
+  const filtered = allPostes.value.filter((p) => p.etage === posteToEdit.etage);
   return filtered.length ? filtered.at(-1).zone : "";
 });
 
 const lastType = computed(() => {
-  if (posteData.typePoste) {
-    return posteData.typePoste;
+  if (posteToEdit.typePoste) {
+    return posteToEdit.typePoste;
   }
-  const filtered = allPostes.value.filter((p) => p.etage === posteData.etage);
+  const filtered = allPostes.value.filter((p) => p.etage === posteToEdit.etage);
   return filtered.length ? filtered.at(-1).typePoste : null;
 });
 
-if (!posteData.typePoste) {
-  posteData.typePoste = lastType.value;
+if (!posteToEdit.typePoste) {
+  posteToEdit.typePoste = lastType.value;
 }
-if (!posteData.zone) {
-  posteData.zone = lastZone.value;
+if (!posteToEdit.zone) {
+  posteToEdit.zone = lastZone.value;
 }
 
 const etageLabel = computed(() => {
@@ -66,7 +64,7 @@ const etageLabel = computed(() => {
 });
 
 const availablePosteNumbers = computed(() => {
-    const prefix = getPrefixPoste(posteData.typePoste);
+    const prefix = getPrefixPoste(posteToEdit.typePoste);
     if (! prefix) {
       return [];
     }
@@ -74,7 +72,7 @@ const availablePosteNumbers = computed(() => {
     const currentId = props.isExistingPoste ? route.params.poste : null;
 
     const etagePostes = allPostes.value.filter(
-        (p) => p.etage === posteData.etage
+        (p) => p.etage === posteToEdit.etage
                && getPrefixPoste(p.typePoste) === prefix,
     );
 
@@ -92,23 +90,23 @@ const availablePosteNumbers = computed(() => {
 });
 
 watch(
-    () => posteData.typePoste,
+    () => posteToEdit.typePoste,
     () => {
-        posteData.idPoste = availablePosteNumbers.value.at(0);
+        posteToEdit.idPoste = availablePosteNumbers.value.at(0);
     },
 );
 
 if (!props.isExistingPoste) {
-    posteData.idPoste = availablePosteNumbers.value.at(0) ?? null;
-} else if (!posteData.idPoste || posteData.idPoste === "0") {
-    posteData.idPoste = availablePosteNumbers.value.at(0);
+    posteToEdit.idPoste = availablePosteNumbers.value.at(0) ?? null;
+} else if (!posteToEdit.idPoste || posteToEdit.idPoste === "0") {
+    posteToEdit.idPoste = availablePosteNumbers.value.at(0);
 }
 
 const isValidPosteId = computed(() => {
-    return availablePosteNumbers.value.includes(parseInt(posteData.idPoste));
+    return availablePosteNumbers.value.includes(parseInt(posteToEdit.idPoste));
 });
 
-const prefixPoste = computed (() => getPrefixPoste(posteData.typePoste));
+const prefixPoste = computed (() => getPrefixPoste(posteToEdit.typePoste));
 
 
 const autocompleteZones = ref();
@@ -138,6 +136,17 @@ onMounted(() => {
   observer.observe(autocompleteOptions, config);
 });
 
+const backLink = props.isExistingPoste
+  ? { name: 'posteHistory' }
+  : { name: 'etage' }
+  ;
+
+const nextLink = props.isExistingPoste
+  ? { label: "Modifier", to: { name: 'posteHistory' } }
+  : { label: "Continuer", to: { name: 'addCoordonneesPoste' } }
+
+const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un poste"
+
 </script>
 
 <template>
@@ -145,14 +154,12 @@ onMounted(() => {
         <nav class="navbar bg-body-tertiary">
             <div class="container justify-content-start margin-container">
                 <div class="col-auto d-flex me-3">
-                  <RouterLink :to="{
-                      name: 'etage',
-                      params: { passageId: route.params.passageId, etage: route.params.etage }
-                  }">
-                        <i class="bi bi-arrow-left-square fs-1 align-self-center" style="color: black;"></i></RouterLink>
+                  <RouterLink :to="backLink">
+                      <i class="bi bi-arrow-left-square fs-1 align-self-center" style="color: black;"></i>
+                  </RouterLink>
                 </div>
                 <div class="col-auto flex-grow-1">
-                    <h1 class="m-0">Ajouter un poste</h1>
+                    <h1 class="m-0">{{ pageTitle }}</h1>
                 </div>
             </div>
         </nav>
@@ -174,7 +181,7 @@ onMounted(() => {
                 <Autocomplete required="required"
                     id="zoneText"
                     class="mt-0 mb-3"
-                    @filter="(zone) => (posteData.zone = zone)"
+                    @filter="(zone) => (posteToEdit.zone = zone)"
                     name="autocomplete-zones"
                     placeholder="Cuisine, Réserve, etc ..."
                     :options="existingZones"
@@ -190,7 +197,7 @@ onMounted(() => {
                     id="typeSelect"
                     class="form-select"
                     aria-label="select-type-poste"
-                    v-model="posteData.typePoste"
+                    v-model="posteToEdit.typePoste"
                     :disabled="isDisabled"
                     :style="{ 'background-color': isDisabled ? 'white' : null }"
                 >
@@ -198,11 +205,11 @@ onMounted(() => {
                 </select>
             </div>
 
-            <div class="my-2" :class="!getPrefixPoste(posteData.typePoste) ? 'opacity-25' : ''">
+            <div class="my-2" :class="!getPrefixPoste(posteToEdit.typePoste) ? 'opacity-25' : ''">
               <p class="fs-4 fw-bold mb-2">
                 Numéro interne de la machine
               </p>
-              <input :disabled="!getPrefixPoste(posteData.typePoste)" class="form-control"
+              <input :disabled="!getPrefixPoste(posteToEdit.typePoste)" class="form-control"
               ></input>
 
             </div>
@@ -243,11 +250,11 @@ onMounted(() => {
                 <div class="poste-id-wrapper">
                   <span class="poste-id-prefix display-1">{{ prefixPoste }}</span>
                   <input
-                  v-model="posteData.idPoste"
+                  v-model="posteToEdit.idPoste"
                   class="display-1 bg-secondary-subtle py-2 text-center w-100 rounded-1 poste-id-input"
                   :class="isValidPosteId ? '' : 'border-danger'"
                   inputmode="numeric"
-                  @input="posteData.idPoste = posteData.idPoste.replace(/\D/g, '')"
+                  @input="posteToEdit.idPoste = posteToEdit.idPoste.replace(/\D/g, '')"
                   />
                 </div>
 
@@ -261,11 +268,11 @@ onMounted(() => {
         <div class="m-2 row">
             <component
                 :is="isValidPosteId ? 'router-link' : 'span'"
-                :to="{ name: 'addCoordonneesPoste', params: { passageId: route.params.passageId } }"
+                :to="nextLink.to"
                 class="btn btn-primary custom-btn-primary"
                 :class="isValidPosteId ? '' : 'disabled'"
             >
-                Continuer
+                {{ nextLink.label }}
             </component>
         </div>
     </div>
