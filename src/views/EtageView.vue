@@ -5,7 +5,7 @@ import TableInfoPoste from "@/components/TableInfoPoste.vue";
 import OverCard from "@/components/OverCard.vue"
 import FAB from "@/components/FAB.vue"
 import Filters from "@/components/Filters.vue";
-import { etagesConfig, normalizeLabel } from "@/store/etages";
+import { etagesConfig } from "@/store/etages";
 import { ecrirePostes, fetchPostes, fetchDatas } from "@/store/postes";
 import { provide, readonly, ref, unref, watch, computed, capitalize } from "vue";
 import { useRoute, useRouter } from "vue-router";

@@ -9,6 +9,7 @@ import {
     selectPoste,
     setFiltered,
     leafletAddClass,
+    _debounce,
 } from "@/leaflet/utils.js";
 
 const props = defineProps({
@@ -106,7 +107,7 @@ onMounted(async () => {
 
   chargerPostes();
   mettreAJourCoordonnees();
-  map.on("move", mettreAJourCoordonnees);
+  map.on("move", _debounce(mettreAJourCoordonnees));
   map.on("dragstart", () => emit("userMoved"));
 
   watch(selectedPoste, (poste) => selectPoste(map, poste), { immediate: true });

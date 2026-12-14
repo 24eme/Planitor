@@ -1,14 +1,12 @@
 <script setup>
 import UploadPlan from "../components/uploadPlan.vue";
-import { etagesConfig, etageid2label } from "@/store/etages";
+import { etagesConfig } from "@/store/etages";
 import { fetchDatas, fetchPostes, isCurrentPassageBrouillon, envoyerTousPassagesBrouillon } from "@/store/postes";
 import { NomPoste, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
-import { APIConfig } from "@/store/APIConfig";
 
-const urlSendToApi = APIConfig.baseURL + APIConfig.urlSave
 const clientName = ref(fetchDatas()).value.raisonSociale;
 const clientAdresse = ref(fetchDatas()).value.adresse;
 const etages = ref(etagesConfig);
@@ -86,7 +84,7 @@ function generatePdfAnnexes(annexesHtml) {
 
 async function save() {
   try {
-    await envoyerTousPassagesBrouillon(urlSendToApi);
+    await envoyerTousPassagesBrouillon();
     location.reload();
   } catch (e) {
     console.error("Envoi échoué :", e);

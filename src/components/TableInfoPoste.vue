@@ -9,7 +9,6 @@ import {
 } from "vue";
 import { useRoute } from "vue-router";
 import { postesRef, ecrirePostes } from "@/store/postes";
-import { etageid2label } from "@/store/etages";
 import { PosteStatuts, newHistoryEntry, AnomaliesSuivi, getNomPoste } from "@/store/posteData";
 
 const props = defineProps({
