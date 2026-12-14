@@ -54,7 +54,6 @@ onMounted(() => {
   window.addEventListener("click", function (e) {
     if (e.target == pdfGenerationButton.value) {
       // generatePdfAnnexes(annexesHtml);
-      save(datas.value);
     }
   });
 });
@@ -142,7 +141,7 @@ async function save(datas) {
 
               </AnnexesPDF>
 
-              <button class="btn btn-outline-primary btn-send-tournee custom-btn-primary" ref="pdfGenerationButton"
+              <button class="btn btn-outline-primary btn-send-tournee custom-btn-primary" ref="pdfGenerationButton" @click="save"
               >
                 Envoyer dans la tournée
               </button>
