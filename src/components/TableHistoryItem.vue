@@ -66,7 +66,7 @@ function getConso() {
             Déplacé
         </p>
     </div>
-    <div v-if="entry.statut === PosteStatuts.FAIT && hasConso() && getConso().new > 0" class="flex-grow-1 text-center">
+    <div v-if="entry.statut === PosteStatuts.FAIT && hasConso() && getConso().new >= 0" class="flex-grow-1 text-center">
         <p class="fw-bold">Consommation</p>
         <span
             class="badge text-decoration-line-through bg-secondary-subtle border border-secondary-subtle text-secondary-emphasis"
