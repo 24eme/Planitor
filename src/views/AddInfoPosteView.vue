@@ -284,7 +284,11 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
             >
                 Continuer
             </component>
-            <button v-else class="btn btn-primary custom-btn-primary" @click="update">
+            <button v-else
+                class="btn btn-primary custom-btn-primary"
+                :class="{ disabled: !isValidPosteId }"
+                @click="update"
+            >
                 Modifier
             </button>
         </div>
