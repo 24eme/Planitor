@@ -24,14 +24,14 @@ function getNbPostes(etage) {
 
 function generateStats() {
     const stats = [];
-    stats.push({ name: "Nombre total de postes", value: postes.value.length });
-
 
     const types = [...new Set(Object.keys(NomPoste))];
 
     types.forEach((t) => {
         const filtered = postes.value.filter((p) => p.typePoste === t);
-
+        if(filtered.length == 0) {
+          return;
+        }
         stats.push({
             name: `${getNomPoste(t)}`,
             value: filtered.length,
@@ -96,18 +96,19 @@ async function save() {
 
 <template>
     <main class="container-fluid g-0 vstack fullscreen">
-        <nav class="navbar bg-body-tertiary">
-            <div class="container justify-content-start margin-container">
-                <button class="btn" onclick="document.location.href = localStorage.getItem('url');" ><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></button>
-                <h1 class="m-0">{{ clientName }}</h1>
-                <h4 class="m-0">{{ clientAdresse }}</h4>
+        <nav class="navbar bg-body-tertiary sticky-top border-bottom">
+            <div class="container flex-nowrap justify-content-start mb-0">
+                <div class="align-self-stretch">
+                  <button class="btn ms-0 px-0 me-3" onclick="document.location.href = localStorage.getItem('url');" ><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></button>
+                </div>
+                <div class="flex-fill"><h1>{{ clientName }}</h1><p class="text-muted mb-0 small">{{ clientAdresse }}</p></div>
             </div>
         </nav>
 
         <div class="container">
-            <h1 class="mt-4">Liste des étages</h1>
+            <h2 class="mt-3">Liste des étages</h2>
 
-            <div class="list-group fs-5 mt-3 mb-4">
+            <div class="list-group fs-5 mt-2 mb-4">
               <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
                   :to="{
                       name: 'etage',
@@ -118,16 +119,12 @@ async function save() {
             </div>
 
 
-            <div class="">
-              <div
+              <button
               @click="modaleOuverte = true"
               class="btn btn-outline-primary fs-6">
-              <i class="bi bi-plus"></i>
-                Ajouter un étage
-              </div>
-            </div>
-
-          <hr />
+                <i class="bi bi-plus"></i>
+                  Ajouter un étage
+              </button>
 
             <div>
               <AnnexesPDF v-show="show" ref="annexesPdfRef"
@@ -135,41 +132,29 @@ async function save() {
               >
 
               </AnnexesPDF>
-
-              <div v-if="currentIsBrouillon" class="alert alert-warning mb-2">
-                Ce passage n'a pas été transmis dans la tournée
-              </div>
-
-              <button class="btn btn-outline-primary btn-send-tournee custom-btn-primary" ref="pdfGenerationButton" @click="save"
-              >
-                Envoyer dans la tournée
-              </button>
             </div>
 
-            <hr />
+              <h2 class="mt-4">Type de postes</h2>
+              <ul class="list-group">
+                  <li class="list-group-item d-flex justify-content-between align-items-center" v-for="stat in generateStats()">
+                    {{ stat.name }}
+                    <span class="badge text-bg-primary rounded-pill">{{ stat.value }}</span>
+                  </li>
+              </ul>
 
-            <div class="d-flex flex-column align-items-center gap-2 mb-2">
-              <h1>Récapitulatif</h1>
-                <div
-                    class="border rounded p-2 text-center stat-block"
-                    v-for="stat in generateStats()"
-                    :key="stat.name"
-                >
-                    <h6>{{ stat.name }}</h6>
-                    <div class="big-number fw-bold text-primary">
-                        {{ stat.value }}
-                    </div>
-                </div>
-            </div>
+              <h2 class="mt-4">Nomenclature</h2>
+            <pre>{{ clientNomenclature }}</pre>
+        </div>
 
-            <hr />
+        <div class="fixed-bottom bg-body-tertiary w-100 p-2 d-grid gap-2 border-top">
+          <p v-if="currentIsBrouillon" class="alert alert-warning mb-2 mt-2">
+            Ce passage n'a pas encore été transmis
+          </p>
 
-            <div class="d-flex flex-column align-items-center gap-2 mb-2">
-              <h1>Nomenclature</h1>
-              <div>
-                <pre>{{ clientNomenclature }}</pre>
-              </div>
-            </div>
+          <button class="btn btn-primary btn-send-tournee" ref="pdfGenerationButton" @click="save"
+          >
+            Envoyer dans la tournée
+          </button>
         </div>
     </main>
 
@@ -179,22 +164,3 @@ async function save() {
     ></UploadPlan>
 
 </template>
-
-<style scoped>
-.big-number {
-    font-size: 2rem;
-}
-
-.btn-send-tournee {
-  display: flex;
-  margin: 40px auto;
-  justify-content: center;
-  font-weight: normal;
-  width: 20rem ;
-}
-
-.stat-block {
-    width: 20rem;
-    max-width: 100%;
-}
-</style>

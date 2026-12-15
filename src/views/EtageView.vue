@@ -113,19 +113,19 @@ function startNewTournee() {
 
 <template>
     <main class="container-fluid g-0 vstack fullscreen">
-        <nav class="navbar bg-body-tertiary">
-            <div class="container justify-content-start margin-container">
-                <div class="col-auto d-flex me-3">
-                    <RouterLink :to="{ name: 'home', params: { passageId: route.params.passageId } }">
+        <nav class="navbar bg-body-tertiary sticky-top border-bottom">
+            <div class="container flex-nowrap justify-content-start ">
+                <div class="">
+                    <RouterLink class="btn px-0 me-3" :to="{ name: 'home', params: { passageId: route.params.passageId } }">
                         <i
                             class="bi bi-arrow-left-square fs-1 align-self-center"
                         ></i
                     ></RouterLink>
                 </div>
-                <div class="col-auto flex-grow-1">
+                <div class="">
                     <h1 class="m-0">{{ loadedEtage }}</h1>
                 </div>
-                <div class="col-auto">
+                <div class="ms-auto">
                       <button class="btn btn-sm px-3 rounded-0 rounded-start" :class="!showListe ? 'btn-dark' : 'btn-outline-dark'" @click="showListe = !showListe"><i
                       class="bi fs-3 bi-map"
                       title="Voir la carte"

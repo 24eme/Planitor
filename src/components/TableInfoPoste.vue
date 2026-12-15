@@ -247,7 +247,7 @@ function formatDate(datestring) {
     </div>
 
     <div
-        class="hstack bg-body-secondary gap-1 prev-next-btn-container border-top shadowed-top"
+        class="hstack bg-body-tertiary gap-1 prev-next-btn-container border-top shadowed-top"
     >
         <button class="vstack btn btn-container" @click="$emit('prev')">
             <span class="bi bi-chevron-double-left"></span>
