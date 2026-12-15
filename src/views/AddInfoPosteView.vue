@@ -144,6 +144,14 @@ onMounted(() => {
   observer.observe(autocompleteOptions, config);
 });
 
+function archive() {
+  if (window.confirm("Archiver le poste ?")) {
+    posteToEdit.statut = PosteStatuts.ARCHIVE;
+    posteToEdit.history.push(newHistoryEntry(posteToEdit))
+    router.push({ name: "etage" });
+  }
+}
+
 function update() {
     try {
         posteToEdit.statut = PosteStatuts.MODIFICATION;
@@ -285,13 +293,19 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
             >
                 Continuer
             </component>
-            <button v-else
-                class="btn btn-primary custom-btn-primary"
+            <div v-else
+                class="btn-group" role="group"
                 :class="{ disabled: !isValidPosteId }"
-                @click="update"
             >
-                Modifier
-            </button>
+                <button @click="update" type="button" class="btn btn-primary custom-btn-primary">
+                    Modifier
+                </button>
+                <button @pointerdown="archive" type="button"
+                    class="btn btn-light border ms-1 custom-btn-primary flex-grow-0"
+                >
+                    <span class="bi bi-archive"></span>
+                </button>
+            </div>
         </div>
     </div>
 </template>
