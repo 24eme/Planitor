@@ -27,7 +27,7 @@ export const PosteStatuts = Object.freeze({
         libelle: "Modification",
         icon: "bi bi-shadows text-warning",
         description: "Modification du poste",
-        class: "leaflet-marker-todo",
+        class: "leaflet-marker-done",
       },
       [PosteStatuts.FAIT]: {
         libelle: "Fait",

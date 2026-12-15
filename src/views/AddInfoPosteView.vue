@@ -1,8 +1,14 @@
 <script setup>
-import { posteData, getPrefixPoste, NomPoste } from "@/store/posteData.js";
+import {
+  posteData,
+  PosteStatuts,
+  getPrefixPoste,
+  NomPoste,
+  newHistoryEntry,
+} from "@/store/posteData.js";
 import { etagesConfig, etageid2label } from "@/store/etages.js";
-import { useRoute } from "vue-router";
-import { ref, computed, watch, onMounted } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { ref, computed, watch, onMounted, reactive } from "vue";
 import Autocomplete from "@/components/Autocomplete.vue";
 import { fetchPostes, range, fetchDatas } from "@/store/postes";
 
@@ -11,6 +17,7 @@ const props = defineProps({
 });
 
 const route = useRoute();
+const router = useRouter();
 const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 const allPostes = ref(fetchPostes());
 const existingZones = ref([]);
@@ -136,15 +143,18 @@ onMounted(() => {
   observer.observe(autocompleteOptions, config);
 });
 
-const backLink = props.isExistingPoste
-  ? { name: 'posteHistory' }
-  : { name: 'etage' }
-  ;
+function update() {
+    try {
+        posteToEdit.statut = PosteStatuts.MODIFICATION;
+        posteToEdit.history.push(newHistoryEntry(posteToEdit))
+        router.push({ name: "posteInfos", params: { poste: posteToEdit.id } });
+    } catch (e) {
+      console.log(e)
+    } finally {
+    }
+}
 
-const nextLink = props.isExistingPoste
-  ? { label: "Modifier", to: { name: 'posteHistory' } }
-  : { label: "Continuer", to: { name: 'addCoordonneesPoste' } }
-
+const backLink = props.isExistingPoste ? { name: 'posteInfos' } : { name: 'etage' }
 const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un poste"
 
 </script>
@@ -266,14 +276,17 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
         </div>
 
         <div class="m-2 row">
-            <component
+            <component v-if="!isExistingPoste"
                 :is="isValidPosteId ? 'router-link' : 'span'"
-                :to="nextLink.to"
+                :to="{ name: 'addCoordonneesPoste' }"
                 class="btn btn-primary custom-btn-primary"
                 :class="isValidPosteId ? '' : 'disabled'"
             >
-                {{ nextLink.label }}
+                Continuer
             </component>
+            <button v-else class="btn btn-primary custom-btn-primary" @click="update">
+                Modifier
+            </button>
         </div>
     </div>
 </template>
