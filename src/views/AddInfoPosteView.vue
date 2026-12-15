@@ -89,6 +89,7 @@ const availablePosteNumbers = computed(() => {
         .filter(Number.isInteger);
 
     const allNums = etagePostes
+        .filter((p) => p.id !== currentId)
         .map((p) => parseInt(p.idPoste))
         .filter(Number.isInteger);
     const max = allNums.length > 0 ? Math.max(...allNums) : 0;
