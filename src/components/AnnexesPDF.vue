@@ -82,7 +82,7 @@ const datePassage = new Date().toLocaleString(locale, options);
         <td style="border: 0.2px black solid; border-collapse: collapse; text-align: center; padding-top: 18px;">
           <ul v-for="anomalie in anomalies2array(poste)" style="padding-left: 0; list-style-type: none ;" >
             <li>
-              - {{ JSON.parse(JSON.stringify((anomalie.label))) }}
+              - {{ JSON.parse(JSON.stringify((anomalie))) }}
             </li>
           </ul>
         </td>

@@ -65,7 +65,7 @@ function initFromPoste(p) {
       return;
     }
     pourcentageConso.value =
-        p.pourcentage_conso == null ? 0 : p.pourcentage_conso;
+        p.pourcentage_conso == null ? null : p.pourcentage_conso;
     anomalies.value = poste.value.anomalies
     detailAutre.value = p.anomalies?.[AUTRE_KEY]?.detail ?? "";
 }
@@ -132,13 +132,14 @@ function formatDate(datestring) {
                             <td>{{ getNomPoste(poste.typePoste) }}</td>
                         </tr>
                         <tr>
-                            <td>Consommation</td>
+                            <td class="align-middle">Consommation</td>
                             <td>
                                 <select
                                     v-model.number="pourcentageConso"
                                     @change="valider"
-                                    class="form-select form-select-sm"
+                                    class="form-select"
                                 >
+                                    <option></option>
                                     <option
                                         v-for="val in VALEURS"
                                         :key="val"
@@ -153,9 +154,9 @@ function formatDate(datestring) {
                             </td>
                         </tr>
                         <tr class="d-md-none">
-                            <td>Anomalies</td>
+                            <td class="align-middle">Anomalies</td>
                             <td>
-                                <select class="form-control" v-model="anomalies" multiple @change="valider">
+                                <select class="form-select" style="height: 62px;" v-model="anomalies" multiple @change="valider">
                                   <option
                                       v-for="(anomalie, key) in AnomaliesSuivi"
                                       :value="key"
