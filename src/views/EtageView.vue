@@ -21,7 +21,7 @@ const selectedPoste = ref(null);
 const selectedFilters = ref([]);
 const loadedEtage = ref();
 const loadedEtageId = ref();
-const notification = ref(null);
+const notification = ref([]);
 const loadedEtageBounds = ref(null);
 
 const showListe = ref(false);
@@ -172,7 +172,7 @@ function startNewTournee() {
             title="Incohérence"
             :message="notification"
             level="danger"
-            @close="notification = null"
+            @close="notification = []"
         ></Notification>
 
         <Carte

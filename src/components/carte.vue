@@ -21,6 +21,7 @@ const props = defineProps({
     carteHeight: String,
     hasCoordinatesSelector: Boolean,
     layer: String,
+    selectorPoste: { type: Object, required: false },
 });
 
 const emit = defineEmits(["move", "posteSelected", "userMoved"]);
@@ -143,6 +144,10 @@ function chargerPostes() {
                 leafletMarker._icon,
                 PosteStatuts.getInfos(poste.statut).class,
             );
+
+            if (props.selectorPoste && props.selectorPoste.id === poste.id) {
+                leafletAddClass(leafletMarker._icon, "opacity-25")
+            }
         });
     } catch (e) {
         console.error("Impossible de charger les postes :", e);
@@ -172,7 +177,7 @@ function removeAllMarkers(map, initialLayer) {
     </div>
 
     <div v-if="hasCoordinatesSelector" class="viseur">
-        <span>{{getPrefixPoste(posteData.typePoste)}}{{ posteData.idPoste }}</span>
+        <span>{{getPrefixPoste(selectorPoste.typePoste)}}{{ selectorPoste.idPoste }}</span>
     </div>
 </template>
 
