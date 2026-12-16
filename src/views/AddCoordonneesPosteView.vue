@@ -47,6 +47,9 @@ const etageCourant = etagesConfig.find(
     (e) => String(e.label) === String(posteToPin.etage)
 );
 const etageSansImage = etageCourant?.bounds == null;
+if(etageSansImage) {
+  valider()
+}
 
 function create() {
     enregistrement.value = true;
