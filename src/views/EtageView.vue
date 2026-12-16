@@ -6,11 +6,12 @@ import OverCard from "@/components/OverCard.vue"
 import FAB from "@/components/FAB.vue"
 import Filters from "@/components/Filters.vue";
 import { etagesConfig } from "@/store/etages";
-import { ecrirePostes, fetchPostes, fetchDatas } from "@/store/postes";
+import { ecrirePostes, fetchPostes, range } from "@/store/postes";
 import { provide, readonly, ref, unref, watch, computed, capitalize } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { newHistoryEntry, PosteStatuts } from "@/store/posteData";
+import { newHistoryEntry, PosteStatuts, getNomPoste } from "@/store/posteData";
 import { passagePush } from "@/utils/router.js";
+import Notification from "@/components/Notification.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -20,6 +21,7 @@ const selectedPoste = ref(null);
 const selectedFilters = ref([]);
 const loadedEtage = ref();
 const loadedEtageId = ref();
+const notification = ref(null);
 
 const showListe = ref(false);
 
@@ -71,6 +73,29 @@ const filtersList = computed(() => {
   })
 })
 
+const checkPostesCoherence = computed(() => {
+  const coherence = []
+
+  const types = [...new Set(postesEtageCourant.value.map((p) => p.typePoste))].sort()
+  types.forEach((type) => {
+    const allIds = postesEtageCourant.value
+      .filter(p => p.typePoste === type)
+      .map(p => parseInt(p.idPoste))
+      .sort()
+
+    const shouldBe = range(1, allIds.length)
+
+    if (
+      allIds.length !== shouldBe.length
+      || ! allIds.every((element, index) => element === shouldBe[index])
+    ) {
+      coherence.push(`${getNomPoste(type)} : numéro manquant : [ ${shouldBe.filter(x => !allIds.includes(x))} ]`)
+    }
+  })
+
+  return coherence
+})
+
 watch(() => route.params.etage, checkEtage, { immediate: true });
 watch(selectedPoste, (poste) => {
     if (poste === undefined) {
@@ -79,6 +104,7 @@ watch(selectedPoste, (poste) => {
       passagePush(router, { name: "posteInfos", params: { etage: loadedEtageId.value, poste: poste.id } });
     }
 });
+watch(checkPostesCoherence, (msg) => notification.value = msg, { immediate: true })
 
 selectedPoste.value = postes.value.find((p) => p.id === route.params.poste);
 
@@ -136,6 +162,13 @@ function startNewTournee() {
                 </div>
             </div>
         </nav>
+
+        <Notification v-if="notification"
+            title="Incohérence"
+            :message="notification"
+            level="danger"
+            @close="notification = null"
+        ></Notification>
 
         <Carte
             v-if="!showListe"

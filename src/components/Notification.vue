@@ -7,14 +7,18 @@ const props = defineProps({
             return ["info", "success", "warning", "danger"].includes(value);
         },
     },
+    title: {
+      type: String,
+      required: false
+    },
     message: {
-        type: String,
+        type: String, Array,
         required: true,
     },
 });
 
 const emit = defineEmits(["close"]);
-
+const messages = Array.isArray(props.message) ? props.message : [props.message]
 function level2bootstrap() {
     if (!props.level) {
         return "";
@@ -32,11 +36,14 @@ function level2bootstrap() {
         <div class="toast fade show" :class="level2bootstrap()">
             <div class="d-flex">
                 <div class="toast-body">
-                    {{ message }}
+                    <p v-if="title" class="fw-bold border-bottom">{{ title }}</p>
+                    <p v-for="message in messages" class="m-0">
+                        {{ message }}
+                    </p>
                 </div>
                 <button
                     type="button"
-                    class="btn-close btn-close-white me-2 m-auto"
+                    class="btn-close me-2 m-auto"
                     aria-label="Close"
                     @click="$emit('close')"
                 ></button>
