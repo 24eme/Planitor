@@ -163,7 +163,7 @@ function startNewTournee() {
             </div>
         </nav>
 
-        <Notification v-if="notification"
+        <Notification v-if="notification.length"
             title="Incohérence"
             :message="notification"
             level="danger"
