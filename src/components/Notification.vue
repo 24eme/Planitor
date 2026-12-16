@@ -12,7 +12,7 @@ const props = defineProps({
       required: false
     },
     message: {
-        type: String, Array,
+        type: [String, Array],
         required: true,
     },
 });
