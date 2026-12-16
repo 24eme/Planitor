@@ -5,6 +5,7 @@ import {
   getPrefixPoste,
   NomPoste,
   newHistoryEntry,
+  Zones,
 } from "@/store/posteData.js";
 import { etagesConfig, etageid2label } from "@/store/etages.js";
 import { useRoute, useRouter } from "vue-router";
@@ -37,10 +38,11 @@ if (!posteToEdit.etage) {
   posteToEdit.etage = etage?.label ?? null;
 }
 
-existingZones.value = [...new Set(allPostes.value.map((p) => p.zone))].sort();
-if (existingZones.value.length < 1) {
-  existingZones.value = ["Cuisine", "Halle d'entrée", "Couloir"];
-}
+const zonesCatalogue = Object.values(Zones);
+const zonesPersonnalisees = [...new Set(allPostes.value.map((p) => p.zone))]
+    .filter((z) => z && !zonesCatalogue.includes(z));
+
+existingZones.value = [...zonesCatalogue, ...zonesPersonnalisees];
 
 const lastZone = computed(() => {
   if (posteToEdit.zone) {
