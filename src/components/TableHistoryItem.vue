@@ -42,8 +42,7 @@ function hasConso() {
 }
 
 function getConso() {
-  console.log( props.diff.find((d) => d.type === "pourcentage_conso") )
-  return  props.diff.find((d) => d.type === "pourcentage_conso")
+  return props.diff.find((d) => d.type === "pourcentage_conso")
 }
 </script>
 

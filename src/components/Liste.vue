@@ -12,7 +12,7 @@ const ORDRE_TYPES = Object.keys(PrefixPoste);
 
 const sortedPostes = computed(() => {
   let postes = {};
-  console.log(props.postes);
+
   for(let p of props.postes) {
     if(!postes[p.zone]) {
       postes[p.zone] = [];

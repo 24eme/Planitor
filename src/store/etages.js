@@ -42,12 +42,15 @@ export async function ajouterEtage(label, blob, bounds) {
     (max, k) => Math.max(max, Number(k)), -1
   ) + 1
 
-  etages[nextIndex] = { label, bounds }
+  const boundsFinal = bounds ?? null;
+  etages[nextIndex] = { label, bounds: boundsFinal };
 
-  await putPlanImage(`${planId}::${nextIndex}`, blob)
+  if (blob) {
+    await putPlanImage(`${planId}::${nextIndex}`, blob);
+  }
 
   ecrirePlan({ ...plan, etages })
-  etagesConfig.push({ id: String(nextIndex), label, bounds })
+  etagesConfig.push({ id: String(nextIndex), label, bounds: boundsFinal })
 
   return nextIndex
 }

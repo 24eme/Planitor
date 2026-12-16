@@ -11,6 +11,9 @@ import {
     leafletAddClass,
     _debounce,
 } from "@/leaflet/utils.js";
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
 
 const props = defineProps({
     carteId: String,
@@ -69,7 +72,9 @@ async function construireGroupeEtage(etage) {
 
 onMounted(async () => {
   for (const etage of etagesConfig) {
-    await construireGroupeEtage(etage);
+    if (etage.id === route.params.etage) {
+      await construireGroupeEtage(etage);
+    }
   }
 
   const map = L.map(props.carteId, {

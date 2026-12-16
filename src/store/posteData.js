@@ -87,6 +87,30 @@ export const AnomaliesSuivi = Object.freeze({
   autre: "Autre",
 });
 
+export const Zones = Object.freeze({
+      zone_cuisine : "Zone cuisine",
+      reserve : "Réserve",
+      vestiaires_h : "Vestiaires H",
+      vestiaires_f : "Vestiaires F",
+      local_poubelle : "Local poubelle",
+      bureaux : "Bureaux",
+      local_technique : "Local technique",
+      local_tgbt : "Local tgbt",
+      local_telecom : "Local telecom",
+      local_archive : "Local Archive",
+      local_tout : "Local tout",
+      zone_prepa_chaude : "Zone préparation chaude",
+      zone_prepa_froide : "Zone préparation froide",
+      zone_prepa_patisserie : "Zone préparation pâtisserie",
+      surface_de_vente : "Surface de vente",
+      tout_a_egouts : "Tout à égouts",
+      plonge : "Plonge",
+      couloir_cave : "Couloir de cave",
+      parking : "Parking",
+      exterieur : "Extérieur",
+      paliers : "Paliers",
+});
+
 const HistoryItem = Object.freeze({
   order: 0,
   timestamp: null,
