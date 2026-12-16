@@ -22,6 +22,7 @@ const selectedFilters = ref([]);
 const loadedEtage = ref();
 const loadedEtageId = ref();
 const notification = ref(null);
+const loadedEtageBounds = ref(null);
 
 const showListe = ref(false);
 
@@ -119,7 +120,11 @@ function checkEtage(paramEtageId) {
     }
     loadedEtageId.value = etage.id;
     loadedEtage.value = etage.label;
+    loadedEtageBounds.value = etage.bounds ?? null;
+    showListe.value = (etage.bounds == null);
 }
+
+const etageHasImage = computed(() => loadedEtageBounds.value != null);
 
 function updateFilters(filters) {
   selectedFilters.value = unref(filters); // unref, sinon obligé de faire
@@ -150,12 +155,12 @@ function startNewTournee() {
                 <div class="">
                     <h1 class="m-0">{{ loadedEtage }}</h1>
                 </div>
-                <div class="ms-auto">
+                <div class="ms-auto" v-if="etageHasImage">
                       <button class="btn btn-sm px-3 rounded-0 rounded-start" :class="!showListe ? 'btn-dark' : 'btn-outline-dark'" @click="showListe = !showListe"><i
                       class="bi fs-3 bi-map"
                       title="Voir la carte"
                       ></i></button>
-                      <button class="btn btn-sm px-3 rounded-0 rounded-end"  :class="showListe ? 'btn-dark' : 'btn-outline-dark'" @click="showListe = !showListe"><i
+                      <button class="btn btn-sm px-3 rounded-0 rounded-end" :class="showListe ? 'btn-dark' : 'btn-outline-dark'" @click="showListe = !showListe"><i
                       class="bi fs-3 bi-list"
                       title="Voir la liste"
                       ></i></button>
