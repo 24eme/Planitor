@@ -7,6 +7,7 @@ import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
 
+const urlBack = ref(fetchDatas()).value.urlBack;
 const clientName = ref(fetchDatas()).value.raisonSociale;
 const clientAdresse = ref(fetchDatas()).value.adresse;
 const clientNomenclature = ref(fetchDatas()).value.nomenclature;
@@ -50,10 +51,6 @@ const show = false;
 
 onMounted(() => {
   const annexesHtml = annexesPdfRef.value.annexesHtml;
-  const params = new URLSearchParams(window.location.search);
-  if(params.get('url')) {
-    localStorage.setItem("url", params.get('url'));
-  }
   window.addEventListener("click", function (e) {
     if (e.target == pdfGenerationButton.value) {
       // generatePdfAnnexes(annexesHtml);
@@ -99,7 +96,7 @@ async function save() {
         <nav class="navbar bg-body-tertiary sticky-top border-bottom">
             <div class="container flex-nowrap justify-content-start mb-0">
                 <div class="align-self-stretch">
-                  <button class="btn ms-0 px-0 me-3" onclick="document.location.href = localStorage.getItem('url');" ><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></button>
+                  <a class="btn ms-0 px-0 me-3" :href="urlBack"><i class="bi bi-arrow-left-square fs-1 align-self-center"></i></a>
                 </div>
                 <div class="flex-fill"><h1>{{ clientName }}</h1><p class="text-muted mb-0 small">{{ clientAdresse }}</p></div>
             </div>

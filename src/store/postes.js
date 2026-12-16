@@ -142,6 +142,7 @@ export async function importFromServer(options = {}) {
     const raisonSociale = datas.raisonSociale;
     const adresse = datas.adresse;
     const nomenclature = datas.nomenclature;
+    const urlBack = datas.url;
 
     let planMeta = null;
     const imagesToStore = [];
@@ -187,6 +188,7 @@ export async function importFromServer(options = {}) {
     storageRef.value[passageId].raisonSociale = raisonSociale;
     storageRef.value[passageId].adresse = adresse;
     storageRef.value[passageId].nomenclature = nomenclature;
+    storageRef.value[passageId].urlBack = urlBack;
   } catch (e) {
     console.error("mauvaise réception des données : ", e);
   }
