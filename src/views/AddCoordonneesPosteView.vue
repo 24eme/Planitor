@@ -117,8 +117,9 @@ function onUserMoved() {
                     carteId="carte"
                     carteHeight="100%"
                     carteWidth="100%"
-                    :hasCoordinatesSelector="!props.isExistingPoste"
+                    :hasCoordinatesSelector="true"
                     :layer="posteToPin.etage"
+                    :selectorPoste="posteToPin"
                     @move="updatePosteCoordinate"
                     @userMoved="onUserMoved"
                 ></Carte>
