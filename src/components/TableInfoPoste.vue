@@ -66,12 +66,7 @@ function initFromPoste(p) {
     }
     pourcentageConso.value =
         p.pourcentage_conso == null ? 0 : p.pourcentage_conso;
-    anomalies.value = Object.fromEntries(
-        Object.entries(AnomaliesSuivi).map(([key, label]) => [
-            key,
-            { label, checked: p.anomalies?.[key]?.checked ?? false },
-        ])
-    );
+    anomalies.value = poste.value.anomalies
     detailAutre.value = p.anomalies?.[AUTRE_KEY]?.detail ?? "";
 }
 
@@ -92,15 +87,7 @@ function valider() {
     }
 
     poste.value.pourcentage_conso = pourcentageConso.value;
-    poste.value.anomalies = Object.fromEntries(
-        Object.entries(anomalies.value).map(([key, { label, checked }]) => {
-            const entry = { label, checked };
-            if (key === AUTRE_KEY) {
-                entry.detail = checked ? detailAutre.value.trim() : "";
-            }
-            return [key, entry];
-        })
-    );
+    poste.value.anomalies = anomalies.value
 
     if (!poste.value.history) {
         poste.value.history = [];
@@ -165,7 +152,20 @@ function formatDate(datestring) {
                                 </select>
                             </td>
                         </tr>
-                        <tr>
+                        <tr class="d-md-none">
+                            <td>Anomalies</td>
+                            <td>
+                                <select class="form-control" v-model="anomalies" multiple @change="valider">
+                                  <option
+                                      v-for="(anomalie, key) in AnomaliesSuivi"
+                                      :value="key"
+                                  >
+                                      {{ anomalie }}
+                                  </option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr class="d-none d-md-block">
                             <td>Anomalies</td>
                             <td>
                                 <div
