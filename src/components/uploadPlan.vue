@@ -24,14 +24,26 @@ function lireDimensions(file) {
 }
 
 async function ajouter() {
-  if (!fichier.value || !nomPlan.value) {
+  if (!nomPlan.value) {
     return;
   }
 
+  let blob = null;
+  let bounds = null;
+
+  if (fichier.value) {
+    try {
+      const img = await lireDimensions(fichier.value);
+      bounds = [[0, 0], [img.naturalHeight, img.naturalWidth]];
+      blob = fichier.value;
+    } catch (e) {
+      console.error(e);
+      return;
+    }
+  }
+
   try {
-    const img = await lireDimensions(fichier.value);
-    const bounds = [[0, 0], [img.naturalHeight, img.naturalWidth]];
-    await ajouterEtage(nomPlan.value.trim(), fichier.value, bounds);
+    await ajouterEtage(nomPlan.value.trim(), blob, bounds);
     emit('fermer');
   } catch (e) {
     console.error(e);
@@ -53,8 +65,11 @@ async function ajouter() {
             <input type="text" class="form-control" v-model="nomPlan" placeholder="ex. : Sous-sol" />
           </div>
           <div class="mb-3">
-            <label class="form-label">Image du plan</label>
+            <label class="form-label">
+              Image du plan <small class="text-muted">(optionnelle)</small>
+            </label>
             <input type="file" accept="image/*" class="form-control" @change="onFichierSelectionne" />
+            <small class="text-muted">Sans image, l'étage sera créé sans fond de carte. Vous pourrez en ajouter une plus tard.</small>
           </div>
           <button class="btn btn-primary" type="button" @click="ajouter">
             Ajouter
