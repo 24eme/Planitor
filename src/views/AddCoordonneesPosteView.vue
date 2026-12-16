@@ -22,6 +22,7 @@ const route = useRoute();
 const enregistrement = ref(false);
 const erreur = ref(null);
 const allPostes = ref(fetchPostes())
+const coordonneesToStore = ref({})
 
 const posteToPin = (props.isExistingPoste)
   ? allPostes.value.find((p) => p.id === route.params.poste)
@@ -34,6 +35,7 @@ const backLink = (props.isExistingPoste)
   ;
 
 function valider() {
+  posteToPin.coordonnees = coordonneesToStore.value;
   if (props.isExistingPoste === false) {
       create()
   } else {
@@ -86,7 +88,7 @@ function update() {
 
 function updatePosteCoordinate(coordinates) {
   if (carteBougee.value) {
-    posteToPin.coordonnees = coordinates;
+    coordonneesToStore.value = coordinates;
   }
 }
 
