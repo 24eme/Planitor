@@ -170,7 +170,7 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
 
 <template>
     <div class="vstack fullscreen">
-        <nav class="navbar bg-body-tertiary">
+        <nav class="navbar bg-body-tertiary sticky-top border-bottom">
             <div class="container justify-content-start margin-container">
                 <div class="col-auto d-flex me-3">
                   <RouterLink :to="backLink">
@@ -284,7 +284,7 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
             <hr />
         </div>
 
-        <div class="m-2 row">
+        <div class="sticky-bottom bg-body-tertiary w-100 p-2 d-grid gap-2 border-top">
             <component v-if="!isExistingPoste"
                 :is="isValidPosteId ? 'router-link' : 'span'"
                 :to="{ name: 'addCoordonneesPoste' }"
