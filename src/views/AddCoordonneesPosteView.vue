@@ -11,6 +11,7 @@ import { createPoste, fetchPostes } from "@/store/postes.js";
 import Carte from "../components/carte.vue";
 import Notification from "@/components/Notification.vue";
 import FAB from "@/components/FAB.vue";
+import { etagesConfig } from "@/store/etages.js";
 
 const props = defineProps({
     isExistingPoste: Boolean,
@@ -42,21 +43,29 @@ function valider() {
   }
 }
 
+const etageCourant = etagesConfig.find(
+    (e) => String(e.label) === String(posteToPin.etage)
+);
+const etageSansImage = etageCourant?.bounds == null;
+
 function create() {
     enregistrement.value = true;
     erreur.value = null;
     try {
-        posteToPin.statut = PosteStatuts.CREE;
-        posteToPin.history.push(newHistoryEntry(posteToPin))
-        posteToPin.statut = PosteStatuts.FAIT;
-        posteToPin.history.push(newHistoryEntry(posteToPin, posteToPin.commentaire_suivi_conso))
-        const newPoste = createPoste({ ...posteToPin });
-        reinitialiserPosteData();
-        router.push({ name: "posteInfos", params: { poste: newPoste.id } });
+      if (etageSansImage) {
+        posteToPin.coordonnees = null;
+      }
+      posteToPin.statut = PosteStatuts.CREE;
+      posteToPin.history.push(newHistoryEntry(posteToPin));
+      posteToPin.statut = PosteStatuts.FAIT;
+      posteToPin.history.push(newHistoryEntry(posteToPin, posteToPin.commentaire_suivi_conso))
+      const newPoste = createPoste({ ...posteToPin });
+      reinitialiserPosteData();
+      router.push({ name: "posteInfos", params: { poste: newPoste.id } });
     } catch (e) {
         erreur.value = "Impossible d'enregistrer le poste. Réessaie.";
     } finally {
-        enregistrement.value = false;
+      enregistrement.value = false;
     }
 }
 
@@ -92,26 +101,29 @@ function onUserMoved() {
 
 <template>
     <main class="container-fluid g-0 vstack fullscreen">
-        <nav class="navbar bg-body-tertiary">
-            <div class="container justify-content-start flex-nowrap margin-container">
-                <div class="col-auto d-flex me-3">
-                    <RouterLink :to="backLink">
-                        <i
-                            class="bi bi-arrow-left-square fs-1 align-self-center"
-                        ></i
-                    ></RouterLink>
-                </div>
-                <div class="col-auto flex-grow-1 flex-fill">
-                    <h1 class="m-0">Positionner le poste</h1>
-                    <small>
-                        Fais défiler la carte pour placer le viseur au bon
-                        endroit
-                    </small>
-                </div>
-            </div>
-        </nav>
+      <nav class="navbar bg-body-tertiary">
+          <div class="container justify-content-start flex-nowrap margin-container">
+              <div class="col-auto d-flex me-3">
+                  <RouterLink :to="backLink">
+                      <i class="bi bi-arrow-left-square fs-1 align-self-center"></i>
+                  </RouterLink>
+              </div>
+              <div class="col-auto flex-grow-1 flex-fill">
+                  <h1 class="m-0">
+                      {{ etageSansImage ? "Créer le poste" : "Positionner le poste" }}
+                  </h1>
+                  <small v-if="!etageSansImage">
+                      Fais défiler la carte pour placer le viseur au bon endroit
+                  </small>
+                  <small v-else>
+                      Pas de plan pour cet étage. Le poste sera positionné plus tard.
+                  </small>
+              </div>
+          </div>
+      </nav>
 
-        <div class="text-center flex-grow-1">
+
+        <div v-if="!etageSansImage" class="text-center flex-grow-1">
             <div class="carte-wrapper">
                 <Carte
                     carteId="carte"
@@ -133,9 +145,9 @@ function onUserMoved() {
             @close="erreur = null"
         />
 
-        <div :class="{ 'fab-inactif': !carteBougee }">
+        <div :class="{ 'fab-inactif': !etageSansImage && !carteBougee }">
           <FAB
-              mainTitle="Valider le placement"
+              :mainTitle="etageSansImage ? 'Créer le poste' : 'Valider le placement'"
               :mainIcons="{ main: 'bi-geo-alt', stack: 'bi-check' }"
               @click="valider"
           ></FAB>
