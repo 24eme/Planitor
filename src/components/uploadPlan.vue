@@ -24,9 +24,6 @@ function lireDimensions(file) {
 }
 
 async function ajouter() {
-  if (!nomPlan.value) {
-    return;
-  }
 
   let blob = null;
   let bounds = null;
@@ -72,7 +69,7 @@ async function ajouter() {
               <input id="imageEtage" type="file" accept="image/*" class="form-control" @change="onFichierSelectionne" />
               <small class="text-muted">Sans image, l'étage sera créé sans fond de carte. Vous pourrez en ajouter une plus tard.</small>
             </div>
-            <button type="submit" class="btn btn-primary" @click="ajouter">
+            <button type="submit" class="btn btn-primary">
               Ajouter
             </button>
           </div>
