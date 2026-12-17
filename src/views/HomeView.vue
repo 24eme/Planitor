@@ -2,7 +2,7 @@
 import UploadPlan from "../components/uploadPlan.vue";
 import { etagesConfig } from "@/store/etages";
 import { fetchDatas, fetchPostes, isCurrentPassageBrouillon, envoyerTousPassagesBrouillon } from "@/store/postes";
-import { NomPoste, getNomPoste } from "@/store/posteData";
+import { NomPoste, PosteStatuts, getNomPoste } from "@/store/posteData";
 import { ref, computed, onMounted } from "vue";
 import AnnexesPDF from "@/components/AnnexesPDF.vue";
 import { jsPDF } from "jspdf";
@@ -21,7 +21,10 @@ const currentIsBrouillon = computed(() => isCurrentPassageBrouillon());
 
 
 function getNbPostes(etage) {
-    return postes.value.filter((p) => p.etage === etage).length;
+    return postes.value
+      .filter(p => p.etage === etage)
+      .filter(p => p.statut !== PosteStatuts.ARCHIVE)
+      .length;
 }
 
 function generateStats() {
@@ -30,7 +33,10 @@ function generateStats() {
     const types = [...new Set(Object.keys(NomPoste))];
 
     types.forEach((t) => {
-        const filtered = postes.value.filter((p) => p.typePoste === t);
+        const filtered = postes.value
+          .filter(p => p.typePoste === t)
+          .filter(p => p.statut !== PosteStatuts.ARCHIVE)
+
         if(filtered.length == 0) {
           return;
         }
