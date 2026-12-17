@@ -246,7 +246,7 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
 
             <div class="my-2" :class="getPrefixPoste(posteToEdit.typePoste) == 'B' ? 'opacity-25' : ''">
               <p class="fs-4 fw-bold mb-2">
-                Numéro interne de la machine
+                Numéro de série de la machine
               </p>
               <input :disabled="getPrefixPoste(posteToEdit.typePoste) == 'B'" class="form-control"
               ></input>
