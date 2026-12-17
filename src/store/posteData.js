@@ -64,6 +64,8 @@ export const PrefixPoste = Object.freeze({
   mimetic: "MT",
   ekomille: "EK",
   boite: "BT",
+  deiv: "DE",
+  piege_a_mites: "PM",
 });
 
 export const NomPoste = Object.freeze({
