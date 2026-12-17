@@ -23,7 +23,7 @@ const loadedEtage = ref();
 const loadedEtageId = ref();
 const notification = ref([]);
 const loadedEtageBounds = ref(null);
-
+const withArchived = ref(false)
 const showListe = ref(false);
 
 const nextPoste = computed(() => {
@@ -49,7 +49,12 @@ const prevPoste = computed(() => {
 })
 
 const postesEtageCourant = computed(() =>
-  postes.value.filter((p) => p.etage === loadedEtage.value)
+  postes.value
+    .filter((p) => p.etage === loadedEtage.value)
+    .filter(p => {
+      if (withArchived.value === true) { return true; }
+        return p.statut !== PosteStatuts.ARCHIVE
+    })
 )
 
 const filteredPostes = computed(() => {
@@ -178,6 +183,7 @@ function startNewTournee() {
             carteHeight="100%"
             carteWidth="100%"
             :layer="loadedEtage"
+            :withArchived="withArchived"
             @posteSelected="(poste) => (selectedPoste = poste)"
         >
         <template #filters>
