@@ -70,8 +70,8 @@ export const NomPoste = Object.freeze({
   wisebox: "Wisebox",
   mimetic: "Mimetic",
   ekomille: "Ekomille",
-  boite_rat_carton: "Boite rat carton",
-  boite_souris_securisee: "Boite souris sécurisée",
+  boite_rat_securisee: "Boîte rat sécurisée",
+  boite_souris_securisee: "Boîte souris sécurisée",
 })
 
 export const AnomaliesSuivi = Object.freeze({
