@@ -188,11 +188,31 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
         <div class="container vstack justify-content-start">
             <div class="my-0">
                 <!-- mettre par défaut l'étage sur lequel il est -->
-                <hr />
+                <hr class="mb-2" />
 
-                <h3>Le poste sera placé {{ etageLabel }}</h3>
-                <hr />
+                <h4>Le poste sera placé <strong>{{ etageLabel }}</strong></h4>
+                <button
+                    type="button"
+                    class="btn btn-light btn-sm w-100"
+                    :aria-expanded="nomenclatureOuverte"
+                    aria-controls="nomenclature-content"
+                    @click="nomenclatureOuverte = !nomenclatureOuverte"
+                >
+                    Voir la Nomenclature
+                    <i
+                        class="bi bi-chevron-down transition-rotate nomenclature-chevron"
+                        :class="{ 'rotate-180': nomenclatureOuverte }"
+                    ></i>
+                </button>
 
+                <div
+                    v-show="nomenclatureOuverte"
+                    id="nomenclature-content"
+                    class="border rounded p-2 mt-1"
+                >
+                    <pre class="m-0">{{ clientNomenclature }}</pre>
+                </div>
+                <hr class="mt-2" />
             </div>
 
             <div class="my-2" ref="autocompleteZones">
@@ -201,7 +221,7 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
 
                 <Autocomplete required="required"
                     id="zoneText"
-                    class="mt-0 mb-3"
+                    class="mt-0 mb-1"
                     @filter="(zone) => (posteToEdit.zone = zone)"
                     name="autocomplete-zones"
                     placeholder="Cuisine, Réserve, etc ..."
@@ -226,39 +246,13 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
                 </select>
             </div>
 
-            <div class="my-2" :class="!getPrefixPoste(posteToEdit.typePoste) ? 'opacity-25' : ''">
+            <div class="my-2" :class="getPrefixPoste(posteToEdit.typePoste) == 'B' ? 'opacity-25' : ''">
               <p class="fs-4 fw-bold mb-2">
                 Numéro interne de la machine
               </p>
-              <input :disabled="!getPrefixPoste(posteToEdit.typePoste)" class="form-control"
+              <input :disabled="getPrefixPoste(posteToEdit.typePoste) == 'B'" class="form-control"
               ></input>
 
-            </div>
-
-            <hr />
-
-            <div class="my-2">
-                <button
-                    type="button"
-                    class="btn btn-link p-0 w-100 text-decoration-none text-reset d-flex justify-content-between align-items-center nomenclature-toggle"
-                    :aria-expanded="nomenclatureOuverte"
-                    aria-controls="nomenclature-content"
-                    @click="nomenclatureOuverte = !nomenclatureOuverte"
-                >
-                    <h5 class="fw-bold">Nomenclature</h5>
-                    <i
-                        class="bi bi-chevron-down fs-5 transition-rotate nomenclature-chevron"
-                        :class="{ 'rotate-180': nomenclatureOuverte }"
-                    ></i>
-                </button>
-
-                <div
-                    v-show="nomenclatureOuverte"
-                    id="nomenclature-content"
-                    class="border rounded p-2 mt-2"
-                >
-                    <pre class="m-0">{{ clientNomenclature }}</pre>
-                </div>
             </div>
 
             <div class="my-2 mt-auto">
@@ -283,7 +277,6 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
                   Numéros disponibles : {{ availablePosteNumbers }}
                 </div>
             </div>
-            <hr />
         </div>
 
         <div class="sticky-bottom bg-body-tertiary w-100 p-2 d-grid gap-2 border-top">
@@ -332,7 +325,6 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
 }
 
 .nomenclature-chevron {
-    color: #000;
     display: inline-block;
     transition: transform 0.2s ease;
 }

@@ -140,7 +140,7 @@ export const posteData = reactive({
   idPoste: "0",
   photo: null,
   coordonnees: null, // { lat, lng } rempli dans addCoordonneesPoste.vue
-  pourcentage_conso: "0",
+  pourcentage_conso: 0,
   commentaire_suivi_conso: "",
   anomalies: {},
   history: [],
@@ -154,7 +154,7 @@ export function reinitialiserPosteData() {
   posteData.idPoste = null;
   posteData.photo = null;
   posteData.coordonnees = null;
-  posteData.pourcentage_conso = "0";
+  posteData.pourcentage_conso = 0;
   posteData.commentaire_suivi_conso = "";
   posteData.anomalies = {};
   posteData.history = [];
