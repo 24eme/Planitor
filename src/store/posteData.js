@@ -67,11 +67,15 @@ export const PrefixPoste = Object.freeze({
 });
 
 export const NomPoste = Object.freeze({
+  wisebox_ll: "Wisebox LL",
   wisebox: "Wisebox",
   mimetic: "Mimetic",
   ekomille: "Ekomille",
-  boite_rat_carton: "Boite rat carton",
-  boite_souris_securisee: "Boite souris sécurisée",
+  boite_rat_securisee: "Boîte rat sécurisée",
+  boite_souris_securisee: "Boîte souris sécurisée",
+  boite_monitoring_blatte: "Monitoring blatte",
+  deiv: "DEIV",
+  piege_a_mites: "Piège à mites",
 })
 
 export const AnomaliesSuivi = Object.freeze({
@@ -88,7 +92,7 @@ export const AnomaliesSuivi = Object.freeze({
 });
 
 export const Zones = Object.freeze({
-      zone_cuisine : "Zone cuisine",
+      cuisine : "Cuisine",
       reserve : "Réserve",
       vestiaires_h : "Vestiaires H",
       vestiaires_f : "Vestiaires F",
@@ -179,6 +183,9 @@ export function getPrefixPoste(typePoste) {
   }
   if (typePoste.startsWith("boite_")) {
     return PrefixPoste.boite;
+  }
+  if (typePoste.startsWith("wisebox")) {
+    return PrefixPoste.wisebox;
   }
   return PrefixPoste[typePoste] ?? "";
 }
