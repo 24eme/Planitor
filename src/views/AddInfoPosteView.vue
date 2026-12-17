@@ -224,7 +224,6 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
                     class="mt-0 mb-1"
                     @filter="(zone) => (posteToEdit.zone = zone)"
                     name="autocomplete-zones"
-                    placeholder="Cuisine, Réserve, etc ..."
                     :options="existingZones"
                     :initial-value="lastZone"
                 ></Autocomplete>

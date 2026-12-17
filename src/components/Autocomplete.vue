@@ -10,7 +10,6 @@ const props = defineProps({
     placeholder: {
         type: String,
         required: false,
-        default: "Commencez à taper",
     },
     disabled: {
         type: Boolean,
