@@ -67,6 +67,7 @@ export const PrefixPoste = Object.freeze({
 });
 
 export const NomPoste = Object.freeze({
+  wisebox_ll: "Wisebox LL",
   wisebox: "Wisebox",
   mimetic: "Mimetic",
   ekomille: "Ekomille",
@@ -169,6 +170,9 @@ export function getPrefixPoste(typePoste) {
   }
   if (typePoste.startsWith("boite_")) {
     return PrefixPoste.boite;
+  }
+  if (typePoste.startsWith("wisebox")) {
+    return PrefixPoste.wisebox;
   }
   return PrefixPoste[typePoste] ?? "";
 }
