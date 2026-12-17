@@ -103,6 +103,7 @@ watch(
     () => {
         posteToEdit.idPoste = availablePosteNumbers.value.at(0);
     },
+    () => isMachine,
 );
 
 if (!props.isExistingPoste) {
@@ -167,6 +168,13 @@ function update() {
 const backLink = props.isExistingPoste ? { name: 'posteInfos' } : { name: 'etage' }
 const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un poste"
 
+const isMachine = computed(() => {
+  const type = posteToEdit.typePoste;
+  if (!type) {
+    return false;
+  }
+  return !type.startsWith("boite_");
+});
 </script>
 
 <template>
@@ -244,11 +252,11 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
                 </select>
             </div>
 
-            <div class="my-2" :class="getPrefixPoste(posteToEdit.typePoste) == 'B' ? 'opacity-25' : ''">
+            <div class="my-2" v-if="isMachine">
               <p class="fs-4 fw-bold mb-2">
                 Numéro de série de la machine
               </p>
-              <input :disabled="getPrefixPoste(posteToEdit.typePoste) == 'B'" class="form-control"
+              <input class="form-control"
               ></input>
 
             </div>
