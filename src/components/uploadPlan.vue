@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { ajouterEtage } from '../store/etages.js'
+import { Etages } from '@/store/posteData.js';
 
 //avec vue on fait remonter les evenements
 //la on envoit levenement pour fermer la modale
@@ -61,7 +62,10 @@ async function ajouter() {
           <div class="modal-body">
             <div class="mb-3">
               <label for="nomEtage" class="form-label">Nom de l'étage</label>
-              <input id="nomEtage" type="text" class="form-control" v-model="nomPlan" required/>
+              <input id="nomEtage" type="text" class="form-control" list="etagesParDefaut" v-model="nomPlan" required/>
+              <datalist id="etagesParDefaut">
+                  <option v-for="etage in Etages" :value="etage"></option>
+              </datalist>
             </div>
             <div class="mb-3 form-check">
               <input class="form-check-input" id="needPlan" type="checkbox" v-model="checkPlan" />

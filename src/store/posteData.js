@@ -117,6 +117,17 @@ export const Zones = Object.freeze({
       paliers : "Paliers",
 });
 
+export const Etages = [
+  "Sous-sol -3",
+  "Sous-sol -2",
+  "Sous-sol -1",
+  "RDC",
+  "Étage 1",
+  "Étage 2",
+  "Étage 3",
+];
+
+
 const HistoryItem = Object.freeze({
   order: 0,
   timestamp: null,
