@@ -27,27 +27,25 @@ const loadedEtageBounds = ref(null);
 const showListe = ref(false);
 
 const nextPoste = computed(() => {
-    const etagePostes = postes.value.filter((p) => p.etage === loadedEtage.value)
-    let currentPosteIndex = etagePostes.findIndex((p) => p.id === selectedPoste.value.id)
+    let currentPosteIndex = postesEtageCourant.value.findIndex((p) => p.id === selectedPoste.value.id)
     currentPosteIndex++
 
-    if (currentPosteIndex >= etagePostes.length) {
+    if (currentPosteIndex >= postesEtageCourant.value.length) {
         currentPosteIndex = 0;
     }
 
-    return etagePostes.at(currentPosteIndex);
+    return postesEtageCourant.value.at(currentPosteIndex);
 })
 
 const prevPoste = computed(() => {
-    const etagePostes = postes.value.filter((p) => p.etage === loadedEtage.value)
-    let currentPosteIndex = etagePostes.findIndex((p) => p.id === selectedPoste.value.id)
+    let currentPosteIndex = postesEtageCourant.value.findIndex((p) => p.id === selectedPoste.value.id)
     currentPosteIndex--
 
     if (currentPosteIndex < 0) {
-        currentPosteIndex = etagePostes.length - 1;
+        currentPosteIndex = postesEtageCourant.value.length - 1;
     }
 
-    return etagePostes.at(currentPosteIndex);
+    return postesEtageCourant.value.at(currentPosteIndex);
 })
 
 const postesEtageCourant = computed(() =>
@@ -65,8 +63,7 @@ const filteredPostes = computed(() => {
 })
 
 const filtersList = computed(() => {
-  const etagePostes = postes.value.filter((p) => p.etage === loadedEtage.value)
-  return [...new Set(etagePostes.map((p) => p.typePoste))].sort().map((t) => {
+  return [...new Set(postesEtageCourant.value.map((p) => p.typePoste))].sort().map((t) => {
     return Object.fromEntries([
       ["key", t],
       ["value", capitalize(t)],
