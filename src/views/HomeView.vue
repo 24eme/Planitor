@@ -117,7 +117,7 @@ async function save() {
 
               <button
               @click="modaleOuverte = true"
-              class="btn btn-outline-primary btn-lg">
+              class="btn btn-outline-primary btn-lg mt-5">
                 <i class="bi bi-plus"></i>
                   Ajouter un étage
               </button>
