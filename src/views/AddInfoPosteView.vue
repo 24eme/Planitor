@@ -103,7 +103,6 @@ watch(
     () => {
         posteToEdit.idPoste = availablePosteNumbers.value.at(0);
     },
-    () => isMachine,
 );
 
 if (!props.isExistingPoste) {
@@ -264,7 +263,7 @@ const isMachine = computed(() => {
                     ></Autocomplete>
                 </div>
 
-                
+
                 <p class="fs-4 fw-bold mb-2">
                     Numéro du poste<br />
                     <small>- à reporter sur l'installation - </small>
@@ -320,7 +319,7 @@ const isMachine = computed(() => {
 
 .poste-id-prefix {
     position: absolute;
-    left: 8rem;
+    left: 6rem;
     top: 50%;
     transform: translateY(-50%);
     color: var(--bs-secondary-color);
