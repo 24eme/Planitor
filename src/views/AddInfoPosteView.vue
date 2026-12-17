@@ -222,47 +222,49 @@ const isMachine = computed(() => {
                 <hr class="mt-2" />
             </div>
 
-            <div class="my-2" ref="autocompleteZones">
-
-                <label for="zoneText" class="h4 form-label fw-bold">Zone</label>
-
-                <Autocomplete required="required"
-                    id="zoneText"
-                    class="mt-0 mb-1"
-                    @filter="(zone) => (posteToEdit.zone = zone)"
-                    name="autocomplete-zones"
-                    :options="existingZones"
-                    :initial-value="lastZone"
-                ></Autocomplete>
+            <div class="my-2">
+              <label for="typeSelect" class="h4 form-label fw-bold">
+                Type de poste
+              </label>
+              <select
+                id="typeSelect"
+                class="form-select"
+                aria-label="select-type-poste"
+                v-model="posteToEdit.typePoste"
+                :disabled="isDisabled"
+                :style="{ 'background-color': isDisabled ? 'white' : null }"
+                >
+                <option v-for="(nomType, valueType) in NomPoste" :value="valueType">{{ nomType }}</option>
+              </select>
             </div>
 
             <div class="my-2">
-                <label for="typeSelect" class="h4 form-label fw-bold">
-                    Type de poste
-                </label>
-                <select
-                    id="typeSelect"
-                    class="form-select"
-                    aria-label="select-type-poste"
-                    v-model="posteToEdit.typePoste"
-                    :disabled="isDisabled"
-                    :style="{ 'background-color': isDisabled ? 'white' : null }"
-                >
-                  <option v-for="(nomType, valueType) in NomPoste" :value="valueType">{{ nomType }}</option>
-                </select>
-            </div>
-
-            <div class="my-2" v-if="isMachine">
-              <p class="fs-4 fw-bold mb-2">
+              <p class="fs-4 fw-bold mb-2" v-if="isMachine">
                 Numéro de série de la machine
               </p>
-              <input class="form-control"
+              <input class="form-control" v-if="isMachine"
               ></input>
 
             </div>
 
             <div class="my-2 mt-auto">
                 <hr />
+
+                <div class="my-2" ref="autocompleteZones">
+
+                    <label for="zoneText" class="h4 form-label fw-bold">Zone</label>
+
+                    <Autocomplete required="required"
+                        id="zoneText"
+                        class="mt-0 mb-1"
+                        @filter="(zone) => (posteToEdit.zone = zone)"
+                        name="autocomplete-zones"
+                        :options="existingZones"
+                        :initial-value="lastZone"
+                    ></Autocomplete>
+                </div>
+
+                
                 <p class="fs-4 fw-bold mb-2">
                     Numéro du poste<br />
                     <small>- à reporter sur l'installation - </small>
