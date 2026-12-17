@@ -53,8 +53,8 @@ function setAllConso(zone, event) {
   <div class="px-2 mt-3">
   <h1>Liste des postes</h1>
   <div v-for="(postes,zonePoste) in sortedPostes">
-    <div>
-      <h2 class="">{{ zonePoste }}</h2>
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-1">
+      <h2 class="m-0">{{ zonePoste }}</h2>
       <select
         @change="setAllConso(zonePoste, $event)"
       >
