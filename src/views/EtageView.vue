@@ -9,7 +9,7 @@ import { etagesConfig } from "@/store/etages";
 import { ecrirePostes, fetchPostes, range } from "@/store/postes";
 import { provide, readonly, ref, unref, watch, computed, capitalize } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { newHistoryEntry, PosteStatuts, getNomPoste } from "@/store/posteData";
+import { newHistoryEntry, PosteStatuts, getNomPoste, getGroupementPoste } from "@/store/posteData";
 import { passagePush } from "@/utils/router.js";
 import Notification from "@/components/Notification.vue";
 
@@ -79,10 +79,10 @@ const filtersList = computed(() => {
 const checkPostesCoherence = computed(() => {
   const coherence = []
 
-  const types = [...new Set(postesEtageCourant.value.map((p) => p.typePoste))].sort()
+  const types = [...new Set(postesEtageCourant.value.map((p) => getGroupementPoste(p.typePoste)))].sort()
   types.forEach((type) => {
     const allIds = postesEtageCourant.value
-      .filter(p => p.typePoste === type)
+      .filter(p => getGroupementPoste(p.typePoste) === type)
       .map(p => parseInt(p.idPoste))
       .sort()
 
@@ -92,7 +92,7 @@ const checkPostesCoherence = computed(() => {
       allIds.length !== shouldBe.length
       || ! allIds.every((element, index) => element === shouldBe[index])
     ) {
-      coherence.push(`${getNomPoste(type)} : numéro manquant : [ ${shouldBe.filter(x => !allIds.includes(x))} ]`)
+      coherence.push(`${type} : numéro manquant : [ ${shouldBe.filter(x => !allIds.includes(x))} ]`)
     }
   })
 

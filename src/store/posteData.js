@@ -160,6 +160,19 @@ export function reinitialiserPosteData() {
   posteData.history = [];
 }
 
+export function getGroupementPoste(type) {
+  switch (getNomPoste(type)) {
+    case NomPoste.wisebox:
+      return "Wisebox"
+    case NomPoste.mimetic:
+      return "Mimetic"
+    case NomPoste.ekomille:
+      return "Ekomille"
+    default:
+      return "Boite"
+  }
+}
+
 export function getPrefixPoste(typePoste) {
   if (!typePoste) {
     return "";
