@@ -120,9 +120,9 @@ export const Zones = Object.freeze({
 });
 
 export const Etages = [
-  "Sous-sol -3",
-  "Sous-sol -2",
-  "Sous-sol -1",
+  "Sous-sol (-3)",
+  "Sous-sol (-2)",
+  "Sous-sol (-1)",
   "RDC",
   "Étage 1",
   "Étage 2",
