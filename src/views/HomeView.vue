@@ -14,6 +14,7 @@ const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
 const nomenclatureOuverte = ref(false);
+const sending = ref(false);
 const datas = ref(fetchDatas());
 const postes = ref(fetchPostes());
 
@@ -88,11 +89,14 @@ function generatePdfAnnexes(annexesHtml) {
 
 
 async function save() {
+  sending.value = true
   try {
     await envoyerTousPassagesBrouillon();
   } catch (e) {
     console.error("Envoi échoué :", e);
     alert("Envoi échoué, veuillez réessayer");
+  } finally {
+    sending.value = false
   }
 }
 
@@ -188,7 +192,12 @@ async function save() {
             Ce passage n'a pas encore été transmis
           </p>
 
-          <button class="btn btn-primary btn-send-tournee" ref="pdfGenerationButton" @click="save">
+          <button class="btn btn-primary btn-send-tournee"
+            :class="{ disabled: sending }"
+            ref="pdfGenerationButton"
+            @click="save"
+          >
+            <span :class="{ 'disabled spinner-border spinner-border-sm': sending }"></span>
             Envoyer dans la tournée
           </button>
         </div>
