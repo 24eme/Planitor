@@ -105,7 +105,7 @@ async function save() {
         <div class="container">
             <h2 class="mt-4">Liste des étages</h2>
 
-            <div class="list-group fs-4 mt-4 mb-4 shadow-sm">
+            <div class="list-group fs-4 mt-4 mb-4 shadow-sm" v-if="etages.length">
               <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
                   :to="{
                       name: 'etage',
@@ -113,8 +113,6 @@ async function save() {
                   }"
                   ><i class="bi bi-chevron-right"></i> {{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
               </RouterLink>
-            </div>
-
 
               <button
               @click="modaleOuverte = true"
@@ -122,6 +120,26 @@ async function save() {
                 <i class="bi bi-plus"></i>
                   Ajouter un étage
               </button>
+            </div>
+            <div v-else>
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-5 text-center">
+                        <div class="mb-3" style="font-size:3rem;"><span class="bi bi-map"></span></div>
+                        <h6 class="fw-bold mb-2">Pas encore d'étage</h6>
+                        <p class="text-muted small mb-4">
+                            L'établissement n'a pas d'étage configuré pour le moment. Utilisez le bouton pour en ajouter un.
+                        </p>
+                        <button
+                            @click="modaleOuverte = true"
+                            class="btn btn-outline-primary btn-sm"
+                        >
+                            <i class="bi bi-plus"></i>
+                            Ajouter un étage
+                        </button>
+                    </div>
+                </div>
+            </div>
+
 
             <div>
               <AnnexesPDF v-show="show" ref="annexesPdfRef"
@@ -131,6 +149,7 @@ async function save() {
               </AnnexesPDF>
             </div>
 
+            <div v-if="etages.length">
               <h2 class="mt-4">Type de postes</h2>
               <ul class="list-group">
                   <li class="list-group-item d-flex justify-content-between align-items-center" v-for="stat in generateStats()">
@@ -138,6 +157,7 @@ async function save() {
                     <span class="badge text-bg-primary rounded-pill">{{ stat.value }}</span>
                   </li>
               </ul>
+            </div>
 
               <h2 class="mt-4">Nomenclature</h2>
             <pre>{{ clientNomenclature }}</pre>
