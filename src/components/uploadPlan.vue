@@ -59,22 +59,24 @@ async function ajouter() {
           <h5 class="modal-title">Ajout d'un plan</h5>
           <button class="btn-close" @click="emit('fermer')"></button>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Nom de l'étage</label>
-            <input type="text" class="form-control" v-model="nomPlan" placeholder="ex. : Sous-sol" />
+        <form @submit.prevent="ajouter">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label for="nomEtage" class="form-label">Nom de l'étage</label>
+              <input id="nomEtage" type="text" class="form-control" v-model="nomPlan" placeholder="ex. : Sous-sol" required/>
+            </div>
+            <div class="mb-3">
+              <label for="imageEtage" class="form-label">
+                Image du plan <small class="text-muted">(optionnelle)</small>
+              </label>
+              <input id="imageEtage" type="file" accept="image/*" class="form-control" @change="onFichierSelectionne" />
+              <small class="text-muted">Sans image, l'étage sera créé sans fond de carte. Vous pourrez en ajouter une plus tard.</small>
+            </div>
+            <button type="submit" class="btn btn-primary" @click="ajouter">
+              Ajouter
+            </button>
           </div>
-          <div class="mb-3">
-            <label class="form-label">
-              Image du plan <small class="text-muted">(optionnelle)</small>
-            </label>
-            <input type="file" accept="image/*" class="form-control" @change="onFichierSelectionne" />
-            <small class="text-muted">Sans image, l'étage sera créé sans fond de carte. Vous pourrez en ajouter une plus tard.</small>
-          </div>
-          <button class="btn btn-primary" type="button" @click="ajouter">
-            Ajouter
-          </button>
-        </div>
+        </form>
       </div>
     </div>
   </div>

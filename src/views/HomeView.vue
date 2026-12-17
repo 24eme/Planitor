@@ -103,22 +103,22 @@ async function save() {
         </nav>
 
         <div class="container">
-            <h2 class="mt-3">Liste des étages</h2>
+            <h2 class="mt-4">Liste des étages</h2>
 
-            <div class="list-group fs-5 mt-2 mb-4">
+            <div class="list-group fs-4 mt-4 mb-4 shadow-sm">
               <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
                   :to="{
                       name: 'etage',
                       params: { etage: etage.id },
                   }"
-                  >{{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
+                  ><i class="bi bi-chevron-right"></i> {{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
               </RouterLink>
             </div>
 
 
               <button
               @click="modaleOuverte = true"
-              class="btn btn-outline-primary fs-6">
+              class="btn btn-outline-primary btn-lg">
                 <i class="bi bi-plus"></i>
                   Ajouter un étage
               </button>
