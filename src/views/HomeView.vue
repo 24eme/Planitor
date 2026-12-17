@@ -13,6 +13,7 @@ const clientAdresse = ref(fetchDatas()).value.adresse;
 const clientNomenclature = ref(fetchDatas()).value.nomenclature;
 const etages = ref(etagesConfig);
 const modaleOuverte = ref(false);
+const nomenclatureOuverte = ref(false);
 const datas = ref(fetchDatas());
 const postes = ref(fetchPostes());
 
@@ -159,17 +160,27 @@ async function save() {
               </ul>
             </div>
 
-              <h2 class="mt-4">Nomenclature</h2>
-            <pre>{{ clientNomenclature }}</pre>
+            <hr class="my-4" />
+
+            <div class="card border-0 mb-5">
+                <div class="card-header" @click="nomenclatureOuverte = !nomenclatureOuverte">
+                    Nomenclature
+                    <i class="bi bi-chevron-down transition-rotate nomenclature-chevron float-end"
+                        :class="{ 'rotate-180': nomenclatureOuverte }"
+                    ></i>
+                </div>
+                <div class="card-body border transition-display" :class="{ 'd-none': !nomenclatureOuverte , 'd-block': nomenclatureOuverte }" >
+                    <pre>{{ clientNomenclature }}</pre>
+                </div>
+            </div>
         </div>
 
-        <div class="fixed-bottom bg-body-tertiary w-100 p-2 d-grid gap-2 border-top">
+        <div class="sticky-bottom bg-body-tertiary w-100 p-2 d-grid gap-2 border-top mt-auto">
           <p v-if="currentIsBrouillon" class="alert alert-warning mb-2 mt-2">
             Ce passage n'a pas encore été transmis
           </p>
 
-          <button class="btn btn-primary btn-send-tournee" ref="pdfGenerationButton" @click="save"
-          >
+          <button class="btn btn-primary btn-send-tournee" ref="pdfGenerationButton" @click="save">
             Envoyer dans la tournée
           </button>
         </div>
@@ -181,3 +192,12 @@ async function save() {
     ></UploadPlan>
 
 </template>
+
+<style scoped>
+.transition-rotate, .transition-display {
+    transition: transform 0.2s ease, display 0.5s linear;
+}
+.rotate-180 {
+    transform: rotate(180deg);
+}
+</style>
