@@ -106,14 +106,16 @@ async function save() {
         <div class="container">
             <h2 class="mt-4">Liste des étages</h2>
 
-            <div class="list-group fs-4 mt-4 mb-4 shadow-sm" v-if="etages.length">
-              <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
-                  :to="{
-                      name: 'etage',
-                      params: { etage: etage.id },
-                  }"
-                  ><i class="bi bi-chevron-right"></i> {{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
-              </RouterLink>
+            <div class="fs-4 mt-4 mb-4" v-if="etages.length">
+                <div class="list-group shadow-sm">
+                    <RouterLink class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" v-for="(etage, rang) in etages"
+                      :to="{
+                          name: 'etage',
+                          params: { etage: etage.id },
+                      }"
+                      ><i class="bi bi-chevron-right"></i> {{ etage.label }} <span class="badge text-bg-primary rounded-pill">{{ getNbPostes(etage.label) }} poste(s)</span>
+                    </RouterLink>
+                </div>
 
               <button
               @click="modaleOuverte = true"
