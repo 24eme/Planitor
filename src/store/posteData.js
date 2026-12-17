@@ -60,22 +60,22 @@ export const PosteStatuts = Object.freeze({
 });
 
 export const PrefixPoste = Object.freeze({
-  wisebox: "WI",
-  mimetic: "MI",
+  wisebox: "WB",
+  mimetic: "MT",
   ekomille: "EK",
   boite: "BT",
 });
 
 export const NomPoste = Object.freeze({
-  wisebox_ll: "Wisebox LL",
-  wisebox: "Wisebox",
-  mimetic: "Mimetic",
-  ekomille: "Ekomille",
   boite_rat_securisee: "Boîte rat sécurisée",
   boite_souris_securisee: "Boîte souris sécurisée",
-  boite_monitoring_blatte: "Monitoring blatte",
   deiv: "DEIV",
+  ekomille: "Ekomille",
+  boite_monitoring_blatte: "Monitoring blatte",
+  mimetic: "Mimetic",
   piege_a_mites: "Piège à mites",
+  wisebox: "Wisebox",
+  wisebox_ll: "Wisebox LL",
 })
 
 export const AnomaliesSuivi = Object.freeze({
