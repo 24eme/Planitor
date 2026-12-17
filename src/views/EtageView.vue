@@ -82,6 +82,7 @@ const checkPostesCoherence = computed(() => {
   const types = [...new Set(postes.value.map((p) => getGroupementPoste(p.typePoste)))].sort()
   types.forEach((type) => {
     const allIds = postes.value
+      .filter(p => p.statut !== PosteStatuts.ARCHIVE)
       .filter(p => getGroupementPoste(p.typePoste) === type)
       .map(p => parseInt(p.idPoste))
       .sort()
