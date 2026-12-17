@@ -80,10 +80,9 @@ const availablePosteNumbers = computed(() => {
 
     const currentId = props.isExistingPoste ? route.params.poste : null;
 
-    const etagePostes = allPostes.value.filter(
-        (p) => p.etage === posteToEdit.etage
-               && getPrefixPoste(p.typePoste) === prefix,
-    );
+  const etagePostes = allPostes.value
+    .filter(p => p.statut !== PosteStatuts.ARCHIVE)
+    .filter(p => getPrefixPoste(p.typePoste) === prefix)
 
     const used = etagePostes
         .filter((p) => p.id !== currentId)
