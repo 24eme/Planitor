@@ -12,6 +12,7 @@ import Carte from "../components/carte.vue";
 import Notification from "@/components/Notification.vue";
 import FAB from "@/components/FAB.vue";
 import { etagesConfig } from "@/store/etages.js";
+import { passagePush } from "@/utils/router.js";
 
 const props = defineProps({
     isExistingPoste: Boolean,
@@ -64,7 +65,7 @@ function create() {
       posteToPin.history.push(newHistoryEntry(posteToPin, posteToPin.commentaire_suivi_conso))
       const newPoste = createPoste({ ...posteToPin });
       reinitialiserPosteData();
-      router.push({ name: "posteInfos", params: { poste: newPoste.id } });
+      passagePush(router, { name: "etage", params: { etage: route.params.etage } });
     } catch (e) {
         erreur.value = "Impossible d'enregistrer le poste. Réessaie.";
     } finally {
