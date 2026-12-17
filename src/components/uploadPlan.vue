@@ -72,7 +72,7 @@ async function ajouter() {
                 Image du plan <small class="text-muted">(optionnelle)</small>
               </label>
               <input id="imageEtage" type="file" accept="image/*" class="form-control" @change="onFichierSelectionne"
-                    :class="{ 'disabled opacity-50': checkPlan }" :disabled="checkPlan"
+                    :class="{ 'disabled opacity-50': checkPlan }" :disabled="checkPlan" :required="!checkPlan"
               />
               <small class="text-muted">Sans image, l'étage sera créé sans fond de carte. Vous pourrez en ajouter une plus tard.</small>
             </div>
