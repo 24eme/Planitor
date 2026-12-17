@@ -60,7 +60,7 @@ async function ajouter() {
           <div class="modal-body">
             <div class="mb-3">
               <label for="nomEtage" class="form-label">Nom de l'étage</label>
-              <input id="nomEtage" type="text" class="form-control" v-model="nomPlan" placeholder="ex. : Sous-sol" required/>
+              <input id="nomEtage" type="text" class="form-control" v-model="nomPlan" required/>
             </div>
             <div class="mb-3">
               <label for="imageEtage" class="form-label">
