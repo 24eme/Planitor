@@ -60,10 +60,10 @@ export const PosteStatuts = Object.freeze({
 });
 
 export const PrefixPoste = Object.freeze({
-  wisebox: "W",
-  mimetic: "M",
-  ekomille: "E",
-  boite: "B",
+  wisebox: "WI",
+  mimetic: "MI",
+  ekomille: "EK",
+  boite: "BT",
 });
 
 export const NomPoste = Object.freeze({
