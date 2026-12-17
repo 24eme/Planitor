@@ -79,9 +79,9 @@ const filtersList = computed(() => {
 const checkPostesCoherence = computed(() => {
   const coherence = []
 
-  const types = [...new Set(postesEtageCourant.value.map((p) => getGroupementPoste(p.typePoste)))].sort()
+  const types = [...new Set(postes.value.map((p) => getGroupementPoste(p.typePoste)))].sort()
   types.forEach((type) => {
-    const allIds = postesEtageCourant.value
+    const allIds = postes.value
       .filter(p => getGroupementPoste(p.typePoste) === type)
       .map(p => parseInt(p.idPoste))
       .sort()
