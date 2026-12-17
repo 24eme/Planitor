@@ -9,7 +9,7 @@ import { etagesConfig } from "@/store/etages";
 import { ecrirePostes, fetchPostes, range } from "@/store/postes";
 import { provide, readonly, ref, unref, watch, computed, capitalize } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { newHistoryEntry, PosteStatuts, getNomPoste } from "@/store/posteData";
+import { newHistoryEntry, PosteStatuts, getNomPoste, getGroupementPoste } from "@/store/posteData";
 import { passagePush } from "@/utils/router.js";
 import Notification from "@/components/Notification.vue";
 
@@ -23,35 +23,38 @@ const loadedEtage = ref();
 const loadedEtageId = ref();
 const notification = ref([]);
 const loadedEtageBounds = ref(null);
-
+const withArchived = ref(false)
 const showListe = ref(false);
 
 const nextPoste = computed(() => {
-    const etagePostes = postes.value.filter((p) => p.etage === loadedEtage.value)
-    let currentPosteIndex = etagePostes.findIndex((p) => p.id === selectedPoste.value.id)
+    let currentPosteIndex = postesEtageCourant.value.findIndex((p) => p.id === selectedPoste.value.id)
     currentPosteIndex++
 
-    if (currentPosteIndex >= etagePostes.length) {
+    if (currentPosteIndex >= postesEtageCourant.value.length) {
         currentPosteIndex = 0;
     }
 
-    return etagePostes.at(currentPosteIndex);
+    return postesEtageCourant.value.at(currentPosteIndex);
 })
 
 const prevPoste = computed(() => {
-    const etagePostes = postes.value.filter((p) => p.etage === loadedEtage.value)
-    let currentPosteIndex = etagePostes.findIndex((p) => p.id === selectedPoste.value.id)
+    let currentPosteIndex = postesEtageCourant.value.findIndex((p) => p.id === selectedPoste.value.id)
     currentPosteIndex--
 
     if (currentPosteIndex < 0) {
-        currentPosteIndex = etagePostes.length - 1;
+        currentPosteIndex = postesEtageCourant.value.length - 1;
     }
 
-    return etagePostes.at(currentPosteIndex);
+    return postesEtageCourant.value.at(currentPosteIndex);
 })
 
 const postesEtageCourant = computed(() =>
-  postes.value.filter((p) => p.etage === loadedEtage.value)
+  postes.value
+    .filter((p) => p.etage === loadedEtage.value)
+    .filter(p => {
+      if (withArchived.value === true) { return true; }
+        return p.statut !== PosteStatuts.ARCHIVE
+    })
 )
 
 const filteredPostes = computed(() => {
@@ -65,8 +68,7 @@ const filteredPostes = computed(() => {
 })
 
 const filtersList = computed(() => {
-  const etagePostes = postes.value.filter((p) => p.etage === loadedEtage.value)
-  return [...new Set(etagePostes.map((p) => p.typePoste))].sort().map((t) => {
+  return [...new Set(postesEtageCourant.value.map((p) => p.typePoste))].sort().map((t) => {
     return Object.fromEntries([
       ["key", t],
       ["value", capitalize(t)],
@@ -77,10 +79,10 @@ const filtersList = computed(() => {
 const checkPostesCoherence = computed(() => {
   const coherence = []
 
-  const types = [...new Set(postesEtageCourant.value.map((p) => p.typePoste))].sort()
+  const types = [...new Set(postesEtageCourant.value.map((p) => getGroupementPoste(p.typePoste)))].sort()
   types.forEach((type) => {
     const allIds = postesEtageCourant.value
-      .filter(p => p.typePoste === type)
+      .filter(p => getGroupementPoste(p.typePoste) === type)
       .map(p => parseInt(p.idPoste))
       .sort()
 
@@ -90,7 +92,7 @@ const checkPostesCoherence = computed(() => {
       allIds.length !== shouldBe.length
       || ! allIds.every((element, index) => element === shouldBe[index])
     ) {
-      coherence.push(`${getNomPoste(type)} : numéro manquant : [ ${shouldBe.filter(x => !allIds.includes(x))} ]`)
+      coherence.push(`${type} : numéro manquant : [ ${shouldBe.filter(x => !allIds.includes(x))} ]`)
     }
   })
 
@@ -181,6 +183,7 @@ function startNewTournee() {
             carteHeight="100%"
             carteWidth="100%"
             :layer="loadedEtage"
+            :withArchived="withArchived"
             @posteSelected="(poste) => (selectedPoste = poste)"
         >
         <template #filters>

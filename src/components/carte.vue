@@ -20,6 +20,7 @@ const props = defineProps({
     carteWidth: String,
     carteHeight: String,
     hasCoordinatesSelector: Boolean,
+    withArchived: Boolean,
     layer: String,
     selectorPoste: { type: Object, required: false },
 });
@@ -135,6 +136,9 @@ function chargerPostes() {
         postesRef.value.forEach((poste) => {
             const groupe = groupes.find((g) => normalizeLabel(g.label) === normalizeLabel(poste.etage));
             if (!groupe || !poste.coordonnees) return;
+            if (props.withArchived === false && poste.statut === PosteStatuts.ARCHIVE) {
+                return
+            }
 
             const leafletMarker = toLeafletMarker(poste)
                 .on("click", () => emit("posteSelected", poste))
