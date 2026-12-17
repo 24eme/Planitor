@@ -167,6 +167,13 @@ function update() {
 const backLink = props.isExistingPoste ? { name: 'posteInfos' } : { name: 'etage' }
 const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un poste"
 
+const isMachine = computed(() => {
+  const type = posteToEdit.typePoste;
+  if (!type) {
+    return false;
+  }
+  return !type.startsWith("boite_");
+});
 </script>
 
 <template>
@@ -214,47 +221,49 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
                 <hr class="mt-2" />
             </div>
 
-            <div class="my-2" ref="autocompleteZones">
-
-                <label for="zoneText" class="h4 form-label fw-bold">Zone</label>
-
-                <Autocomplete required="required"
-                    id="zoneText"
-                    class="mt-0 mb-1"
-                    @filter="(zone) => (posteToEdit.zone = zone)"
-                    name="autocomplete-zones"
-                    :options="existingZones"
-                    :initial-value="lastZone"
-                ></Autocomplete>
+            <div class="my-2">
+              <label for="typeSelect" class="h4 form-label fw-bold">
+                Type de poste
+              </label>
+              <select
+                id="typeSelect"
+                class="form-select"
+                aria-label="select-type-poste"
+                v-model="posteToEdit.typePoste"
+                :disabled="isDisabled"
+                :style="{ 'background-color': isDisabled ? 'white' : null }"
+                >
+                <option v-for="(nomType, valueType) in NomPoste" :value="valueType">{{ nomType }}</option>
+              </select>
             </div>
 
             <div class="my-2">
-                <label for="typeSelect" class="h4 form-label fw-bold">
-                    Type de poste
-                </label>
-                <select
-                    id="typeSelect"
-                    class="form-select"
-                    aria-label="select-type-poste"
-                    v-model="posteToEdit.typePoste"
-                    :disabled="isDisabled"
-                    :style="{ 'background-color': isDisabled ? 'white' : null }"
-                >
-                  <option v-for="(nomType, valueType) in NomPoste" :value="valueType">{{ nomType }}</option>
-                </select>
-            </div>
-
-            <div class="my-2" :class="getPrefixPoste(posteToEdit.typePoste) == 'B' ? 'opacity-25' : ''">
-              <p class="fs-4 fw-bold mb-2">
+              <p class="fs-4 fw-bold mb-2" v-if="isMachine">
                 Numéro de série de la machine
               </p>
-              <input :disabled="getPrefixPoste(posteToEdit.typePoste) == 'B'" class="form-control"
+              <input class="form-control" v-if="isMachine"
               ></input>
 
             </div>
 
             <div class="my-2 mt-auto">
                 <hr />
+
+                <div class="my-2" ref="autocompleteZones">
+
+                    <label for="zoneText" class="h4 form-label fw-bold">Zone</label>
+
+                    <Autocomplete required="required"
+                        id="zoneText"
+                        class="mt-0 mb-1"
+                        @filter="(zone) => (posteToEdit.zone = zone)"
+                        name="autocomplete-zones"
+                        :options="existingZones"
+                        :initial-value="lastZone"
+                    ></Autocomplete>
+                </div>
+
+
                 <p class="fs-4 fw-bold mb-2">
                     Numéro du poste<br />
                     <small>- à reporter sur l'installation - </small>
@@ -310,7 +319,7 @@ const pageTitle = props.isExistingPoste ? "Modifier un poste" : "Ajouter un post
 
 .poste-id-prefix {
     position: absolute;
-    left: 8rem;
+    left: 6rem;
     top: 50%;
     transform: translateY(-50%);
     color: var(--bs-secondary-color);

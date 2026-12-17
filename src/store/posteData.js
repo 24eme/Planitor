@@ -96,6 +96,8 @@ export const AnomaliesSuivi = Object.freeze({
 export const Zones = Object.freeze({
       cuisine : "Cuisine",
       reserve : "Réserve",
+      bar : "Bar",
+      salle : "Salle",
       vestiaires_h : "Vestiaires H",
       vestiaires_f : "Vestiaires F",
       local_poubelle : "Local poubelle",
@@ -118,9 +120,9 @@ export const Zones = Object.freeze({
 });
 
 export const Etages = [
-  "Sous-sol -3",
-  "Sous-sol -2",
-  "Sous-sol -1",
+  "Sous-sol (-3)",
+  "Sous-sol (-2)",
+  "Sous-sol (-1)",
   "RDC",
   "Étage 1",
   "Étage 2",
